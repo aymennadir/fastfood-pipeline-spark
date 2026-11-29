@@ -1,0 +1,26 @@
+# Regenerable avec producer/producer.py --mode file --n 50000
+data/orders_history.jsonl
+data/orders_history_benchmark.jsonl
+
+# Enonce du projet (document de l'enseignant)
+Projet FastFood.pdf
+
+# Notes personnelles de revision (hors livrable)
+rapport/explication_projet.*
+
+# Fichiers intermediaires de LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+
+__pycache__/
+.ipynb_checkpoints/
+.jupyter/
+.ipython/
+.local/
+metastore_db/
+derby.log
+spark-warehouse/

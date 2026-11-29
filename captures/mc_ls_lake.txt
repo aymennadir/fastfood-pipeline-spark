@@ -1,0 +1,15 @@
+﻿[2026-11-04 19:37:36 UTC]  12MiB STANDARD bronze/history/orders_history.jsonl
+[2026-11-11 09:20:43 UTC] 233MiB STANDARD bronze/history_benchmark/orders_history_benchmark.jsonl
+[2026-11-29 16:34:16 UTC]     0B STANDARD silver/orders_history/_SUCCESS
+[2026-11-29 16:34:12 UTC] 204KiB STANDARD silver/orders_history/city=Casablanca/part-00000-a81bc22c-d614-466d-b387-b2dce7950976.c000.snappy.parquet
+[2026-11-29 16:34:13 UTC] 204KiB STANDARD silver/orders_history/city=Casablanca/part-00001-a81bc22c-d614-466d-b387-b2dce7950976.c000.snappy.parquet
+[2026-11-29 16:34:14 UTC] 208KiB STANDARD silver/orders_history/city=Casablanca/part-00002-a81bc22c-d614-466d-b387-b2dce7950976.c000.snappy.parquet
+[2026-11-29 16:34:12 UTC]  85KiB STANDARD silver/orders_history/city=Marrakech/part-00000-a81bc22c-d614-466d-b387-b2dce7950976.c000.snappy.parquet
+[2026-11-29 16:34:13 UTC]  86KiB STANDARD silver/orders_history/city=Marrakech/part-00001-a81bc22c-d614-466d-b387-b2dce7950976.c000.snappy.parquet
+[2026-11-29 16:34:15 UTC]  86KiB STANDARD silver/orders_history/city=Marrakech/part-00002-a81bc22c-d614-466d-b387-b2dce7950976.c000.snappy.parquet
+[2026-11-29 16:34:13 UTC]  83KiB STANDARD silver/orders_history/city=Rabat/part-00000-a81bc22c-d614-466d-b387-b2dce7950976.c000.snappy.parquet
+[2026-11-29 16:34:14 UTC]  81KiB STANDARD silver/orders_history/city=Rabat/part-00001-a81bc22c-d614-466d-b387-b2dce7950976.c000.snappy.parquet
+[2026-11-29 16:34:15 UTC]  86KiB STANDARD silver/orders_history/city=Rabat/part-00002-a81bc22c-d614-466d-b387-b2dce7950976.c000.snappy.parquet
+[2026-11-29 16:34:13 UTC]  78KiB STANDARD silver/orders_history/city=Tanger/part-00000-a81bc22c-d614-466d-b387-b2dce7950976.c000.snappy.parquet
+[2026-11-29 16:34:14 UTC]  79KiB STANDARD silver/orders_history/city=Tanger/part-00001-a81bc22c-d614-466d-b387-b2dce7950976.c000.snappy.parquet
+[2026-11-29 16:34:15 UTC]  82KiB STANDARD silver/orders_history/city=Tanger/part-00002-a81bc22c-d614-466d-b387-b2dce7950976.c000.snappy.parquet
