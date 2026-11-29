@@ -2,7 +2,7 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[english,french]{babel}
+\usepackage[french]{babel}
 \usepackage{lmodern}
 \usepackage[a4paper,margin=2cm,headheight=14pt]{geometry}
 \usepackage{graphicx}
@@ -94,22 +94,6 @@
 \listoffigures
 \vspace{1em}
 \listoftables
-\clearpage
-
-% Resume et abstract
-\section*{Résumé}
-\addcontentsline{toc}{section}{Résumé}
-Ce rapport présente le premier jalon d'un pipeline de données pour FastFood.ma, une plateforme fictive de livraison de repas. Nous avons déployé avec Docker Compose un cluster Spark 3.5.3 en mode standalone (un Master, deux Workers), un broker Kafka en mode KRaft, un stockage objet MinIO et un environnement Jupyter. Sur un historique de 50\,000 événements, nous calculons le chiffre d'affaires, le panier moyen et le classement des restaurants avec l'API RDD, puis avec les DataFrames et Spark SQL. Nous enrichissons les commandes par jointure avec le référentiel des restaurants, écrivons une couche Silver en Parquet partitionnée par ville et analysons les plans produits par l'optimiseur Catalyst. Les trois API donnent des résultats identiques ; sur un million d'événements, les DataFrames sont 1,7 à 2,6 fois plus rapides que les RDD.
-
-\textbf{Mots-clés :} Apache Spark, RDD, DataFrame, Spark SQL, Catalyst, Kafka, MinIO, lac de données.
-
-\section*{Abstract}
-\addcontentsline{toc}{section}{Abstract}
-\begin{otherlanguage}{english}
-This report presents the first milestone of a data pipeline for FastFood.ma, a fictitious food delivery platform. Using Docker Compose, we deployed a standalone Spark 3.5.3 cluster (one Master, two Workers), a Kafka broker in KRaft mode, a MinIO object store and a Jupyter environment. On a history of 50,000 events, we compute revenue, average basket and restaurant rankings with the RDD API, then with DataFrames and Spark SQL. We enrich orders through a join with the restaurant reference data, write a Silver layer in Parquet partitioned by city and analyse the plans produced by the Catalyst optimizer. The three APIs return identical results; on one million events, DataFrames run 1.7 to 2.6 times faster than RDDs.
-
-\textbf{Keywords:} Apache Spark, RDD, DataFrame, Spark SQL, Catalyst, Kafka, MinIO, data lake.
-\end{otherlanguage}
 \clearpage
 
 % ---------------------------------------------------------------- Corps du rapport
