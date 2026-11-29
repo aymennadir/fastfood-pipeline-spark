@@ -93,6 +93,27 @@ docker compose run --rm --entrypoint mc minio-init cp /data/orders_history_bench
 docker compose exec jupyter python3 src/partie3_dataframes.py --timing-only --history s3a://lake/bronze/history_benchmark/orders_history_benchmark.jsonl --runs 3
 ```
 
+## Partie 4 : Structured Streaming depuis Kafka
+
+Le producteur doit tourner dans un autre terminal :
+
+```powershell
+docker compose exec jupyter python3 producer/producer.py --mode kafka --rate 20
+```
+
+Puis une étape à la fois (`--duree` en secondes ; sans `--duree`, Ctrl+C pour arrêter) :
+
+```powershell
+# Flux décodé en console (append) et messages bruts dans lake/bronze/orders_raw/
+docker compose exec jupyter python3 src/partie4_streaming.py brut --duree 60
+# Nombre de commandes par ville et par statut (complete)
+docker compose exec jupyter python3 src/partie4_streaming.py comptage --duree 60
+# Fenêtres de 5 minutes avec un watermark de 10 minutes (update)
+docker compose exec jupyter python3 src/partie4_streaming.py watermark --duree 240
+```
+
+Pendant l'étape `watermark`, `producer/inject_late_event.py` publie des événements de test en retard de 15 et 5 minutes. Les journaux obtenus sont dans `captures/partie4/`.
+
 ## Capture des couches du lac
 
 ```powershell

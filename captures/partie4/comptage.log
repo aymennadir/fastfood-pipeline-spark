@@ -1,0 +1,84 @@
+﻿[demarrage] comptage_ville_statut
+-------------------------------------------
+Batch: 0
+-------------------------------------------
++----------+---------+-----+
+|city      |status   |count|
++----------+---------+-----+
+|Casablanca|DELIVERED|1    |
+|Tanger    |PICKED_UP|2    |
++----------+---------+-----+
+[progres] comptage_ville_statut batch=0 lignes=3 rejetees_par_watermark=0
+-------------------------------------------
+Batch: 1
+-------------------------------------------
++----------+---------+-----+
+|city      |status   |count|
++----------+---------+-----+
+|Casablanca|CANCELLED|4    |
+|Casablanca|CREATED  |101  |
+|Casablanca|DELIVERED|80   |
+|Casablanca|PICKED_UP|30   |
+|Marrakech |CANCELLED|1    |
+|Marrakech |CREATED  |37   |
+|Marrakech |DELIVERED|36   |
+|Marrakech |PICKED_UP|19   |
+|Rabat     |CANCELLED|1    |
+|Rabat     |CREATED  |24   |
+|Rabat     |DELIVERED|29   |
+|Rabat     |PICKED_UP|12   |
+|Tanger    |CANCELLED|1    |
+|Tanger    |CREATED  |23   |
+|Tanger    |DELIVERED|28   |
+|Tanger    |PICKED_UP|8    |
++----------+---------+-----+
+[progres] comptage_ville_statut batch=1 lignes=431 rejetees_par_watermark=0
+-------------------------------------------
+Batch: 2
+-------------------------------------------
++----------+---------+-----+
+|city      |status   |count|
++----------+---------+-----+
+|Casablanca|CANCELLED|7    |
+|Casablanca|CREATED  |142  |
+|Casablanca|DELIVERED|119  |
+|Casablanca|PICKED_UP|44   |
+|Marrakech |CANCELLED|2    |
+|Marrakech |CREATED  |51   |
+|Marrakech |DELIVERED|51   |
+|Marrakech |PICKED_UP|30   |
+|Rabat     |CANCELLED|3    |
+|Rabat     |CREATED  |39   |
+|Rabat     |DELIVERED|38   |
+|Rabat     |PICKED_UP|18   |
+|Tanger    |CANCELLED|2    |
+|Tanger    |CREATED  |33   |
+|Tanger    |DELIVERED|31   |
+|Tanger    |PICKED_UP|15   |
++----------+---------+-----+
+[progres] comptage_ville_statut batch=2 lignes=191 rejetees_par_watermark=0
+-------------------------------------------
+Batch: 3
+-------------------------------------------
++----------+---------+-----+
+|city      |status   |count|
++----------+---------+-----+
+|Casablanca|CANCELLED|10   |
+|Casablanca|CREATED  |188  |
+|Casablanca|DELIVERED|152  |
+|Casablanca|PICKED_UP|59   |
+|Marrakech |CANCELLED|2    |
+|Marrakech |CREATED  |70   |
+|Marrakech |DELIVERED|67   |
+|Marrakech |PICKED_UP|37   |
+|Rabat     |CANCELLED|4    |
+|Rabat     |CREATED  |55   |
+|Rabat     |DELIVERED|47   |
+|Rabat     |PICKED_UP|22   |
+|Tanger    |CANCELLED|4    |
+|Tanger    |CREATED  |51   |
+|Tanger    |DELIVERED|38   |
+|Tanger    |PICKED_UP|20   |
++----------+---------+-----+
+[progres] comptage_ville_statut batch=3 lignes=201 rejetees_par_watermark=0
+[arret] 0d1fa49f-9b7f-496e-ae1c-f1313e31c9e4

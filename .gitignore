@@ -16,6 +16,9 @@ rapport/explication_projet.*
 *.fls
 *.fdb_latexmk
 
+# Les journaux d'execution sont des preuves du projet : on les garde
+!captures/**/*.log
+
 __pycache__/
 .ipynb_checkpoints/
 .jupyter/
