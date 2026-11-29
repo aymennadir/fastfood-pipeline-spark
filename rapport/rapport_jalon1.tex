@@ -2,7 +2,7 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[french]{babel}
+\usepackage[english,french]{babel}
 \usepackage{lmodern}
 \usepackage[a4paper,margin=2cm,headheight=14pt]{geometry}
 \usepackage{graphicx}
@@ -17,6 +17,7 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,babel}
 \usepackage[hidelinks]{hyperref}
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}\renewcommand{\listtablename}{Liste des tableaux}\renewcommand{\listfigurename}{Liste des figures}}
 
 \graphicspath{{./}{../captures/}}
 \definecolor{emsi}{RGB}{0,150,57}
@@ -81,21 +82,52 @@
 {Rendu le 29 novembre 2026}
 \end{titlepage}
 
-% ---------------------------------------------------------------- Résumé et sommaire
+% ---------------------------------------------------------------- Pages liminaires
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+% Table des matieres, seule sur sa page
+\tableofcontents
+\clearpage
+
+% Listes des figures et des tableaux
+\listoffigures
+\vspace{1em}
+\listoftables
+\clearpage
+
+% Resume et abstract
 \section*{Résumé}
+\addcontentsline{toc}{section}{Résumé}
 Ce rapport présente le premier jalon d'un pipeline de données pour FastFood.ma, une plateforme fictive de livraison de repas. Nous avons déployé avec Docker Compose un cluster Spark 3.5.3 en mode standalone (un Master, deux Workers), un broker Kafka en mode KRaft, un stockage objet MinIO et un environnement Jupyter. Sur un historique de 50\,000 événements, nous calculons le chiffre d'affaires, le panier moyen et le classement des restaurants avec l'API RDD, puis avec les DataFrames et Spark SQL. Nous enrichissons les commandes par jointure avec le référentiel des restaurants, écrivons une couche Silver en Parquet partitionnée par ville et analysons les plans produits par l'optimiseur Catalyst. Les trois API donnent des résultats identiques ; sur un million d'événements, les DataFrames sont 1,7 à 2,6 fois plus rapides que les RDD.
 
-{\small\setcounter{tocdepth}{1}\tableofcontents}
+\textbf{Mots-clés :} Apache Spark, RDD, DataFrame, Spark SQL, Catalyst, Kafka, MinIO, lac de données.
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+\begin{otherlanguage}{english}
+This report presents the first milestone of a data pipeline for FastFood.ma, a fictitious food delivery platform. Using Docker Compose, we deployed a standalone Spark 3.5.3 cluster (one Master, two Workers), a Kafka broker in KRaft mode, a MinIO object store and a Jupyter environment. On a history of 50,000 events, we compute revenue, average basket and restaurant rankings with the RDD API, then with DataFrames and Spark SQL. We enrich orders through a join with the restaurant reference data, write a Silver layer in Parquet partitioned by city and analyse the plans produced by the Catalyst optimizer. The three APIs return identical results; on one million events, DataFrames run 1.7 to 2.6 times faster than RDDs.
+
+\textbf{Keywords:} Apache Spark, RDD, DataFrame, Spark SQL, Catalyst, Kafka, MinIO, data lake.
+\end{otherlanguage}
+\clearpage
+
+% ---------------------------------------------------------------- Corps du rapport
+\pagenumbering{arabic}
+\setcounter{page}{1}
 
 % ---------------------------------------------------------------- Introduction
 \section{Introduction}
 
 FastFood.ma opère à Casablanca, Rabat, Marrakech et Tanger. Sa direction veut suivre en continu, par ville, le volume de commandes, le chiffre d'affaires (CA) et les retards de livraison, afin de réaffecter les livreurs vers les zones en tension. Les commandes sont émises sous forme d'événements JSON (\texttt{CREATED}, \texttt{PICKED\_UP}, \texttt{DELIVERED}, \texttt{CANCELLED}) et stockées dans un lac de données organisé en couches Bronze, Silver et Gold.
 
-Ce premier jalon porte sur le traitement \emph{batch}. La Partie 1 met en place l'environnement et positionne Spark par rapport à MapReduce. La Partie 2 manipule l'API bas niveau des RDD. La Partie 3 refait et enrichit l'analyse avec les DataFrames et Spark SQL, et compare les deux approches à partir de mesures.
+Ce premier jalon porte sur le traitement \emph{batch}. Il répond à trois questions : comment déployer un environnement distribué reproductible, comment exprimer les indicateurs métier avec l'API bas niveau des RDD, et ce qu'apportent concrètement l'API structurée et son optimiseur.
+
+\textbf{Organisation du rapport.} La section~\ref{sec:env} décrit l'environnement et les données. La section~\ref{sec:p1} présente le cluster et positionne Spark par rapport à MapReduce (Partie 1). La section~\ref{sec:p2} traite l'historique avec les RDD (Partie 2). La section~\ref{sec:p3} refait et enrichit l'analyse avec les DataFrames et Spark SQL, puis compare les API à partir de mesures (Partie 3). La section~\ref{sec:conclusion} conclut et ouvre sur le Jalon 2.
 
 % ---------------------------------------------------------------- Environnement
 \section{Environnement et données}
+\label{sec:env}
 
 \subsection{Architecture déployée}
 
@@ -113,7 +145,7 @@ L'environnement est décrit dans un fichier \texttt{docker-compose.yml} (figure~
   \node[box, below=0.45cm of s] (j) {Jupyter (Driver)};
   \draw[arrow] (p) -- (k); \draw[arrow] (k) -- (s); \draw[arrow] (s) -- (m); \draw[arrow] (j) -- (s);
 \end{tikzpicture}
-\caption{Architecture du pipeline. Le flux Kafka sera exploité au Jalon 2 ; le Jalon 1 lit l'historique dans la couche Bronze.}
+\caption[Architecture du pipeline]{Architecture du pipeline. Le flux Kafka sera exploité au Jalon 2 ; le Jalon 1 lit l'historique dans la couche Bronze.}
 \label{fig:archi}
 \end{figure}
 
@@ -129,7 +161,7 @@ Apache Kafka & 3.8.0 & Mode KRaft, sans ZooKeeper. \\
 MinIO & \texttt{pgsty/minio} & Les images officielles \texttt{minio/*} n'étant plus distribuées, nous utilisons ce fork compatible S3 (console \og Silo \fg{}). \\
 \bottomrule
 \end{tabularx}
-\caption{Composants et versions.}
+\caption[Composants et versions]{Composants et versions.}
 \end{table}
 
 \subsection{Données}
@@ -138,6 +170,7 @@ Le générateur \texttt{producer.py} et le référentiel \texttt{restaurants.jso
 
 % ---------------------------------------------------------------- Partie 1
 \section{Partie 1 : mise en place du cluster et positionnement}
+\label{sec:p1}
 
 \subsection{Résultats}
 
@@ -156,7 +189,7 @@ La valeur 4 correspond aux 2 Workers de 2 cœurs. L'interface du Master affiche 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.66\textwidth]{p1_spark_master.png}
-\caption{Interface du Spark Master (port 8080) : deux Workers actifs (4 cœurs, 4 Go), l'application de la Partie 3 en cours et celle de la Partie 2 terminée.}
+\caption[Interface du Spark Master et Workers actifs]{Interface du Spark Master (port 8080) : deux Workers actifs (4 cœurs, 4 Go), l'application de la Partie 3 en cours et celle de la Partie 2 terminée.}
 \label{fig:master}
 \end{figure}
 
@@ -174,7 +207,7 @@ Cluster Manager & Le Master standalone (\texttt{spark-master:7077}). Les Workers
 SparkContext & Point d'entrée créé par la \texttt{SparkSession} : il négocie les ressources avec le Master puis dialogue directement avec les Executors. Le conteneur \texttt{jupyter} doit donc être joignable par son nom d'hôte. \\
 \bottomrule
 \end{tabularx}
-\caption{Architecture Driver/Executor appliquée à notre cluster.}
+\caption[Architecture Driver/Executor de notre cluster]{Architecture Driver/Executor appliquée à notre cluster.}
 \end{table}
 
 \subsection{Deux limites de MapReduce corrigées par Spark}
@@ -185,6 +218,7 @@ SparkContext & Point d'entrée créé par la \texttt{SparkSession} : il négocie
 
 % ---------------------------------------------------------------- Partie 2
 \section{Partie 2 : traitement batch avec les RDD}
+\label{sec:p2}
 
 \subsection{Démarche}
 
@@ -216,7 +250,7 @@ Tanger & 555\,868,55 & 2\,755 & 201,77 \\
 5 & \texttt{R-020} & 283 \\
 \bottomrule
 \end{tabular}
-\caption{CA et panier moyen par ville (à gauche) ; top 5 des restaurants par commandes livrées (à droite).}
+\caption[CA, panier moyen et top 5 des restaurants]{CA et panier moyen par ville (à gauche) ; top 5 des restaurants par commandes livrées (à droite).}
 \label{tab:ca}
 \end{table}
 
@@ -242,7 +276,7 @@ La sortie de \texttt{toDebugString()} se lit de bas en haut. Le marqueur \texttt
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.62\textwidth]{p2_dag_job0_crop.png}
-\caption{DAG du job 0 (CA par ville) dans la Spark UI : deux stages séparés par le shuffle de \texttt{reduceByKey}.}
+\caption[DAG du calcul du CA par ville (Partie 2)]{DAG du job 0 (CA par ville) dans la Spark UI : deux stages séparés par le shuffle de \texttt{reduceByKey}.}
 \label{fig:dag2}
 \end{figure}
 
@@ -252,6 +286,7 @@ Chaque action fondée sur \texttt{reduceByKey} ou \texttt{aggregateByKey} produi
 
 % ---------------------------------------------------------------- Partie 3
 \section{Partie 3 : Spark SQL et DataFrames}
+\label{sec:p3}
 
 \subsection{Lecture et CA par ville}
 
@@ -273,7 +308,7 @@ Doublons retirés & 947 sur 50\,000 événements \\
 CA total après nettoyage & 3\,132\,953,56 MAD, égal au CA sans doublons de la Partie 2 \\
 \bottomrule
 \end{tabularx}
-\caption{Contrôles réalisés sur les données nettoyées.}
+\caption[Contrôles de qualité des données]{Contrôles réalisés sur les données nettoyées.}
 \end{table}
 
 \begin{table}[H]
@@ -292,7 +327,7 @@ sushi & 145\,518,54 & 52\,966,46 & 165\,618,35 & 44\,630,47 \\
 tacos & 241\,558,31 & --- & 102\,360,37 & 47\,029,85 \\
 \bottomrule
 \end{tabular}
-\caption{CA (MAD) par catégorie et par ville, commandes livrées et dédoublonnées. Rabat ne compte aucun restaurant de tacos, d'où l'absence de valeur.}
+\caption[CA par catégorie et par ville]{CA (MAD) par catégorie et par ville, commandes livrées et dédoublonnées. Rabat ne compte aucun restaurant de tacos, d'où l'absence de valeur.}
 \end{table}
 
 Ces écarts reflètent surtout la répartition aléatoire des catégories de restaurants par ville dans nos données simulées ; ils ne doivent pas être interprétés comme des préférences locales.
@@ -319,7 +354,7 @@ Project [CASE WHEN (distance_km < 2.0) THEN court
 \end{lstlisting}
 Pour mesurer, nous regroupons par catégorie : un simple \texttt{count()} laisserait Catalyst supprimer la colonne inutilisée, et la mesure ne comparerait rien.
 \end{minipage}
-\caption{Plan d'exécution de la version UDF dans la Spark UI (onglet SQL / DataFrame).}
+\caption[Plan d'exécution avec l'UDF Python]{Plan d'exécution de la version UDF dans la Spark UI (onglet SQL / DataFrame).}
 \end{figure}
 
 \subsection{Couche Silver}
@@ -329,7 +364,7 @@ Les commandes nettoyées et enrichies (nom et catégorie du restaurant, \texttt{
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.5\textwidth]{minio_silver_crop.png}
-\caption{Couche Silver dans la console MinIO : un dossier par ville et le marqueur \texttt{\_SUCCESS}.}
+\caption[Couche Silver dans MinIO]{Couche Silver dans la console MinIO : un dossier par ville et le marqueur \texttt{\_SUCCESS}.}
 \label{fig:minio}
 \end{figure}
 
@@ -381,7 +416,7 @@ FileScan json [restaurant_id,category] ... ReadSchema: struct<restaurant_id:stri
 \end{itemize}
 \textbf{Plan physique.} Le filtre est poussé jusqu'au lecteur JSON (\texttt{PushedFilters}) : le scan ne renvoie que 15\,636 lignes sur 50\,000. La jointure est un \textbf{\texttt{BroadcastHashJoin}} : le référentiel (28,5 Kio, sous le seuil de 10 Mo de \texttt{spark.sql.autoBroadcastJoinThreshold} \cite{sparkdoc}) est diffusé à chaque Executor (\texttt{BuildRight}), sans shuffle de la table des commandes, contrairement à un \texttt{SortMergeJoin}.
 \end{minipage}
-\caption{Partie du plan physique exécuté (Spark UI) : diffusion des 200 restaurants et \texttt{BroadcastHashJoin}.}
+\caption[Plan physique de la jointure]{Partie du plan physique exécuté (Spark UI) : diffusion des 200 restaurants et \texttt{BroadcastHashJoin}.}
 \end{figure}
 
 Les \texttt{*(n)} désignent les blocs de génération de code de Tungsten (\emph{WholeStageCodegen}). L'exécution adaptative (AQE) fusionne après chaque shuffle les 200 partitions par défaut en une seule (\texttt{AQEShuffleRead coalesced}) et découpe la requête en plusieurs jobs : dans la figure~\ref{fig:dag3}, le dernier job saute les deux stages déjà calculés par les jobs précédents.
@@ -389,7 +424,7 @@ Les \texttt{*(n)} désignent les blocs de génération de code de Tungsten (\emp
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.58\textwidth,trim=0 250 0 0,clip]{p3_dag_job38.png}
-\caption{DAG du dernier job de la requête de jointure : deux stages réutilisés (\emph{skipped}) et un stage d'agrégation finale.}
+\caption[DAG de la requête de jointure (Partie 3)]{DAG du dernier job de la requête de jointure : deux stages réutilisés (\emph{skipped}) et un stage d'agrégation finale.}
 \label{fig:dag3}
 \end{figure}
 
@@ -410,7 +445,7 @@ CA par ville --- SQL & 0,64 s & 2,27 s \\
 \texttt{distance\_band} --- \texttt{when} & 0,50 s & 2,06 s \\
 \bottomrule
 \end{tabular}
-\caption{Temps d'exécution (mesures du 11/11/2026, même cluster).}
+\caption[Temps d'exécution mesurés]{Temps d'exécution (mesures du 11/11/2026, même cluster).}
 \label{tab:temps}
 \end{table}
 
@@ -428,13 +463,14 @@ Langages & Scala, Java, Python & Scala, Java, Python, R & Scala et Java \\
 Constat mesuré & Le plus lent sur gros volume (passage par Python) & 1,7 à 2,6 fois plus rapide que RDD & Non disponible en PySpark \\
 \bottomrule
 \end{tabularx}
-\caption{Comparaison des trois API, appuyée sur les mesures du tableau~\ref{tab:temps}.}
+\caption[Comparaison des API RDD, DataFrame et Dataset]{Comparaison des trois API, appuyée sur les mesures du tableau~\ref{tab:temps}.}
 \end{table}
 
 En PySpark, le Dataset typé n'existe pas : un DataFrame est un \texttt{Dataset[Row]}. Le RDD reste utile pour des traitements non structurés, mais pour des données tabulaires l'API structurée est à la fois plus concise et plus performante.
 
 % ---------------------------------------------------------------- Conclusion
 \section{Conclusion et perspectives}
+\label{sec:conclusion}
 
 Le cluster est opérationnel et les traitements batch produisent des résultats cohérents entre les trois API et avec un recalcul indépendant. La Partie 2 a illustré l'évaluation paresseuse, le découpage en stages autour du shuffle et la tolérance aux pannes par le lineage. La Partie 3 a montré comment Catalyst réécrit une requête (descente des filtres, élagage, jointure par diffusion) et pourquoi une UDF Python freine l'exécution. Le nettoyage révèle aussi un enjeu métier : sans dédoublonnage, le CA est surestimé de 1,92\,\%.
 
