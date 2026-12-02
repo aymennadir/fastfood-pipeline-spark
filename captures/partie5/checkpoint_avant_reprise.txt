@@ -1,0 +1,42 @@
+﻿### 19:46:10 UTC : pipeline arrete, producteur toujours actif
+### mc ls checkpoints/silver_orders_clean/offsets/
+[2026-12-01 16:47:33 UTC]   678B STANDARD 0
+[2026-12-01 16:48:20 UTC]   690B STANDARD 1
+[2026-12-01 16:51:20 UTC]   690B STANDARD 10
+[2026-12-01 16:51:40 UTC]   690B STANDARD 11
+[2026-12-01 16:52:00 UTC]   690B STANDARD 12
+[2026-12-01 17:17:15 UTC]   690B STANDARD 13
+[2026-12-01 17:17:20 UTC]   690B STANDARD 14
+[2026-12-01 16:48:40 UTC]   690B STANDARD 2
+[2026-12-01 16:49:00 UTC]   690B STANDARD 3
+[2026-12-01 16:49:20 UTC]   690B STANDARD 4
+[2026-12-01 16:49:40 UTC]   690B STANDARD 5
+[2026-12-01 16:50:00 UTC]   690B STANDARD 6
+[2026-12-01 16:50:20 UTC]   690B STANDARD 7
+[2026-12-01 16:50:40 UTC]   690B STANDARD 8
+[2026-12-01 16:51:00 UTC]   690B STANDARD 9
+### mc ls checkpoints/silver_orders_clean/commits/
+[2026-12-01 16:48:20 UTC]    41B STANDARD 0
+[2026-12-01 16:48:29 UTC]    41B STANDARD 1
+[2026-12-01 16:51:23 UTC]    41B STANDARD 10
+[2026-12-01 16:51:42 UTC]    41B STANDARD 11
+[2026-12-01 16:52:02 UTC]    41B STANDARD 12
+[2026-12-01 17:17:19 UTC]    41B STANDARD 13
+[2026-12-01 16:48:48 UTC]    41B STANDARD 2
+[2026-12-01 16:49:19 UTC]    41B STANDARD 3
+[2026-12-01 16:49:32 UTC]    41B STANDARD 4
+[2026-12-01 16:49:53 UTC]    41B STANDARD 5
+[2026-12-01 16:50:03 UTC]    41B STANDARD 6
+[2026-12-01 16:50:28 UTC]    41B STANDARD 7
+[2026-12-01 16:50:43 UTC]    41B STANDARD 8
+[2026-12-01 16:51:04 UTC]    41B STANDARD 9
+### dernier batch planifie : 14 ; dernier batch valide : 13
+### mc cat checkpoints/silver_orders_clean/offsets/14
+v1
+{"batchWatermarkMs":1796144834000,"batchTimestampMs":1796145440059,"conf":{"spark.sql.streaming.stateStore.providerClass":"org.apache.spark.sql.execution.streaming.state.HDFSBackedStateStoreProvider","spark.sql.streaming.join.stateFormatVersion":"2","spark.sql.streaming.stateStore.compression.codec":"lz4","spark.sql.streaming.stateStore.rocksdb.formatVersion":"5","spark.sql.streaming.statefulOperator.useStrictDistribution":"true","spark.sql.streaming.flatMapGroupsWithState.stateFormatVersion":"2","spark.sql.streaming.multipleWatermarkPolicy":"min","spark.sql.streaming.aggregation.stateFormatVersion":"2","spark.sql.shuffle.partitions":"4"}}
+{"orders":{"2":8605,"1":8078,"0":8339}}
+
+### fin du topic orders au meme moment
+orders:0:9851
+orders:1:9650
+orders:2:10125

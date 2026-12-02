@@ -1,0 +1,743 @@
+﻿debut run2 19:47:00
+[demarrage] silver_orders_clean
+[demarrage] gold_kpi_city_10min
+[demarrage] annulations_glissantes
+[demarrage] sessions_livreurs
+[progres] silver_orders_clean batch=14 lignes=104 watermark=2026-12-01T17:07:14.000Z rejetees_par_watermark=0 lignes_en_etat=120 offsets_fin={"orders":{"2":8605,"1":8078,"0":8339}}
+-------------------------------------------
+Batch: 12
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|16:50|17:00|Tanger    |15      |152    |9.0                |
+|17:15|17:25|Tanger    |1       |0      |100.0              |
+|16:50|17:00|Marrakech |15      |135    |10.0               |
+|17:15|17:25|Marrakech |0       |1      |0.0                |
+|16:35|16:45|Casablanca|3       |12     |20.0               |
+|17:10|17:20|Casablanca|0       |5      |0.0                |
+|16:40|16:50|Tanger    |21      |97     |17.8               |
+|16:45|16:55|Marrakech |30      |251    |10.7               |
+|17:00|17:10|Tanger    |0       |0      |0.0                |
+|16:35|16:45|Rabat     |1       |5      |16.7               |
+|16:50|17:00|Rabat     |13      |118    |9.9                |
+|17:10|17:20|Marrakech |0       |1      |0.0                |
+|16:40|16:50|Rabat     |20      |75     |21.1               |
+|16:50|17:00|Casablanca|38      |395    |8.8                |
+|16:45|16:55|Casablanca|82      |680    |10.8               |
+|16:40|16:50|Casablanca|46      |297    |13.4               |
+|16:35|16:45|Tanger    |1       |4      |20.0               |
+|16:45|16:55|Rabat     |32      |188    |14.5               |
+|16:45|16:55|Tanger    |35      |245    |12.5               |
+|17:05|17:15|Tanger    |0       |0      |0.0                |
+|17:10|17:20|Tanger    |1       |0      |100.0              |
+|16:40|16:50|Marrakech |15      |121    |11.0               |
+|17:15|17:25|Casablanca|0       |5      |0.0                |
+|17:15|17:25|Rabat     |0       |0      |0.0                |
+|17:10|17:20|Rabat     |0       |0      |0.0                |
++-----+-----+----------+--------+-------+-------------------+
+[progres] annulations_glissantes batch=12 lignes=380 watermark=2026-12-01T16:41:59.000Z rejetees_par_watermark=0 lignes_en_etat=26 offsets_fin={"logOffset":12}
+-------------------------------------------
+Batch: 12
+-------------------------------------------
++----------+----------+--------+--------+----------+-----------------+
+|courier_id|city      |debut   |fin     |evenements|duree_travail_min|
++----------+----------+--------+--------+----------+-----------------+
+|L-CAS-34  |Casablanca|16:36:55|16:36:55|1         |0.0              |
++----------+----------+--------+--------+----------+-----------------+
+[progres] sessions_livreurs batch=12 lignes=380 watermark=2026-12-01T16:41:59.000Z rejetees_par_watermark=0 lignes_en_etat=99 offsets_fin={"logOffset":12}
+-------------------------------------------
+Batch: 13
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|17:15|17:25|Marrakech |1       |10     |9.1                |
+|17:15|17:25|Tanger    |1       |12     |7.7                |
+|16:55|17:05|Tanger    |0       |2      |0.0                |
+|17:10|17:20|Casablanca|1       |21     |4.5                |
+|16:55|17:05|Casablanca|0       |0      |0.0                |
+|17:00|17:10|Tanger    |0       |2      |0.0                |
+|17:05|17:15|Casablanca|0       |0      |0.0                |
+|17:10|17:20|Marrakech |1       |10     |9.1                |
+|17:15|17:25|Casablanca|1       |21     |4.5                |
+|17:00|17:10|Casablanca|0       |0      |0.0                |
+|17:10|17:20|Tanger    |1       |12     |7.7                |
+|17:15|17:25|Rabat     |0       |4      |0.0                |
+|17:10|17:20|Rabat     |0       |4      |0.0                |
++-----+-----+----------+--------+-------+-------------------+
+-------------------------------------------
+Batch: 13
+-------------------------------------------
++----------+----------+--------+--------+----------+-----------------+
+|courier_id|city      |debut   |fin     |evenements|duree_travail_min|
++----------+----------+--------+--------+----------+-----------------+
+|L-RAB-19  |Rabat     |16:48:14|16:52:16|41        |4.0              |
+|L-CAS-15  |Casablanca|16:48:44|16:52:14|67        |3.5              |
+|L-CAS-07  |Casablanca|16:47:44|16:52:17|107       |4.6              |
+|L-MAR-10  |Marrakech |16:44:28|16:52:13|73        |7.8              |
+|L-RAB-10  |Rabat     |16:49:07|16:52:17|15        |3.2              |
+|L-TAN-12  |Tanger    |16:47:39|16:52:17|60        |4.6              |
+|L-CAS-33  |Casablanca|16:41:12|16:52:16|67        |11.1             |
+|L-RAB-19  |Rabat     |16:40:35|16:40:35|1         |0.0              |
+|L-CAS-06  |Casablanca|16:47:35|16:52:16|88        |4.7              |
+|L-TAN-10  |Tanger    |16:47:35|16:52:18|79        |4.7              |
+|L-TAN-04  |Tanger    |16:47:36|16:50:56|4         |3.3              |
+|L-RAB-20  |Rabat     |16:49:49|16:52:15|26        |2.4              |
+|L-TAN-12  |Tanger    |16:42:17|16:42:17|1         |0.0              |
+|L-RAB-18  |Rabat     |16:37:39|16:37:39|1         |0.0              |
+|L-RAB-11  |Rabat     |16:47:41|16:49:15|8         |1.6              |
+|L-RAB-12  |Rabat     |16:44:38|16:52:05|49        |7.5              |
+|L-CAS-39  |Casablanca|16:47:32|16:51:13|4         |3.7              |
+|L-CAS-07  |Casablanca|16:39:13|16:42:00|4         |2.8              |
+|L-RAB-18  |Rabat     |16:47:32|16:52:14|54        |4.7              |
+|L-TAN-10  |Tanger    |16:40:27|16:41:21|2         |0.9              |
+|L-CAS-03  |Casablanca|16:44:34|16:52:15|49        |7.7              |
+|L-MAR-04  |Marrakech |16:39:31|16:52:17|83        |12.8             |
+|L-TAN-01  |Tanger    |16:41:45|16:52:16|70        |10.5             |
+|L-CAS-18  |Casablanca|16:52:10|16:52:16|4         |0.1              |
+|L-CAS-16  |Casablanca|16:41:41|16:42:51|2         |1.2              |
+|L-CAS-16  |Casablanca|16:47:53|16:52:17|106       |4.4              |
+|L-CAS-22  |Casablanca|16:39:30|16:52:17|101       |12.8             |
+|L-CAS-27  |Casablanca|16:43:25|16:52:13|116       |8.8              |
+|L-TAN-03  |Tanger    |16:41:54|16:52:18|59        |10.4             |
+|L-MAR-02  |Marrakech |16:44:56|16:52:18|58        |7.4              |
+|L-CAS-34  |Casablanca|16:43:13|16:52:08|82        |8.9              |
+|L-CAS-40  |Casablanca|16:42:52|16:52:16|107       |9.4              |
+|L-RAB-06  |Rabat     |16:39:24|16:39:24|1         |0.0              |
+|L-RAB-06  |Rabat     |16:47:50|16:52:16|20        |4.4              |
+|L-MAR-14  |Marrakech |16:51:52|16:52:18|6         |0.4              |
+|L-CAS-09  |Casablanca|16:51:40|16:52:15|13        |0.6              |
+|L-CAS-02  |Casablanca|16:41:33|16:52:17|112       |10.7             |
+|L-TAN-07  |Tanger    |16:46:02|16:52:09|61        |6.1              |
+|L-RAB-07  |Rabat     |16:40:14|16:40:14|1         |0.0              |
+|L-RAB-13  |Rabat     |16:40:52|16:52:01|66        |11.2             |
++----------+----------+--------+--------+----------+-----------------+
+only showing top 40 rows
+[progres] annulations_glissantes batch=13 lignes=100 watermark=2026-12-01T17:07:14.000Z rejetees_par_watermark=0 lignes_en_etat=12 offsets_fin={"logOffset":13}
+[progres] silver_orders_clean batch=15 lignes=6856 watermark=2026-12-01T17:07:20.000Z rejetees_par_watermark=2 lignes_en_etat=6847 offsets_fin={"orders":{"2":10860,"1":10427,"0":10591}}
+[progres] sessions_livreurs batch=13 lignes=100 watermark=2026-12-01T17:07:14.000Z rejetees_par_watermark=0 lignes_en_etat=62 offsets_fin={"logOffset":13}
+[progres] silver_orders_clean batch=16 lignes=561 watermark=2026-12-01T19:38:37.000Z rejetees_par_watermark=0 lignes_en_etat=7194 offsets_fin={"orders":{"2":11039,"1":10633,"0":10767}}
+-------------------------------------------
+Batch: 14
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:40|19:50|Casablanca|78      |934    |7.7                |
+|19:25|19:35|Casablanca|0       |6      |0.0                |
+|19:20|19:30|Casablanca|0       |1      |0.0                |
+|17:15|17:25|Tanger    |1       |15     |6.3                |
+|19:35|19:45|Tanger    |9       |144    |5.9                |
+|19:45|19:55|Tanger    |17      |203    |7.7                |
+|19:25|19:35|Tanger    |0       |6      |0.0                |
+|17:15|17:25|Marrakech |1       |21     |4.5                |
+|19:20|19:30|Marrakech |0       |1      |0.0                |
+|17:10|17:20|Casablanca|3       |38     |7.3                |
+|19:45|19:55|Rabat     |18      |209    |7.9                |
+|19:25|19:35|Marrakech |1       |6      |14.3               |
+|19:20|19:30|Tanger    |0       |1      |0.0                |
+|17:00|17:10|Rabat     |0       |1      |0.0                |
+|19:35|19:45|Casablanca|30      |399    |7.0                |
+|19:30|19:40|Casablanca|2       |22     |8.3                |
+|19:40|19:50|Rabat     |25      |347    |6.7                |
+|19:35|19:45|Rabat     |8       |144    |5.3                |
+|19:25|19:35|Rabat     |2       |4      |33.3               |
+|19:30|19:40|Tanger    |2       |10     |16.7               |
+|17:10|17:20|Marrakech |1       |21     |4.5                |
+|19:40|19:50|Marrakech |41      |323    |11.3               |
+|19:35|19:45|Marrakech |16      |126    |11.3               |
+|19:30|19:40|Marrakech |1       |7      |12.5               |
+|19:20|19:30|Rabat     |0       |0      |0.0                |
+|17:05|17:15|Rabat     |0       |1      |0.0                |
+|17:15|17:25|Casablanca|3       |38     |7.3                |
+|19:45|19:55|Casablanca|50      |552    |8.3                |
+|17:15|17:25|Rabat     |0       |12     |0.0                |
+|17:10|17:20|Rabat     |0       |12     |0.0                |
+|19:30|19:40|Rabat     |3       |10     |23.1               |
+|17:10|17:20|Tanger    |1       |15     |6.3                |
+|19:40|19:50|Tanger    |24      |342    |6.6                |
+|19:45|19:55|Marrakech |25      |199    |11.2               |
++-----+-----+----------+--------+-------+-------------------+
+-------------------------------------------
+Batch: 14
+-------------------------------------------
++----------+----+-----+---+----------+-----------------+
+|courier_id|city|debut|fin|evenements|duree_travail_min|
++----------+----+-----+---+----------+-----------------+
++----------+----+-----+---+----------+-----------------+
+[progres] annulations_glissantes batch=14 lignes=6727 watermark=2026-12-01T17:07:20.000Z rejetees_par_watermark=0 lignes_en_etat=38 offsets_fin={"logOffset":14}
+[progres] sessions_livreurs batch=14 lignes=6727 watermark=2026-12-01T17:07:20.000Z rejetees_par_watermark=0 lignes_en_etat=195 offsets_fin={"logOffset":14}
+[progres] silver_orders_clean batch=17 lignes=459 watermark=2026-12-01T19:39:05.000Z rejetees_par_watermark=8 lignes_en_etat=7629 offsets_fin={"orders":{"2":11205,"1":10792,"0":10901}}
+-------------------------------------------
+Batch: 15
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:40|19:50|Casablanca|87      |1033   |7.8                |
+|19:25|19:35|Casablanca|0       |9      |0.0                |
+|19:45|19:55|Tanger    |19      |231    |7.6                |
+|19:35|19:45|Tanger    |9       |144    |5.9                |
+|19:45|19:55|Rabat     |19      |233    |7.5                |
+|19:35|19:45|Casablanca|30      |405    |6.9                |
+|19:30|19:40|Casablanca|2       |28     |6.7                |
+|19:40|19:50|Marrakech |43      |345    |11.1               |
+|19:35|19:45|Marrakech |16      |127    |11.2               |
+|19:30|19:40|Marrakech |1       |8      |11.1               |
+|19:40|19:50|Rabat     |26      |372    |6.5                |
+|19:35|19:45|Rabat     |8       |145    |5.2                |
+|19:45|19:55|Casablanca|59      |648    |8.3                |
+|19:45|19:55|Marrakech |27      |221    |10.9               |
+|19:40|19:50|Tanger    |26      |370    |6.6                |
++-----+-----+----------+--------+-------+-------------------+
+-------------------------------------------
+Batch: 15
+-------------------------------------------
++----------+----------+--------+--------+----------+-----------------+
+|courier_id|city      |debut   |fin     |evenements|duree_travail_min|
++----------+----------+--------+--------+----------+-----------------+
+|L-MAR-04  |Marrakech |17:17:14|17:17:23|6         |0.2              |
+|L-MAR-10  |Marrakech |17:17:16|17:17:21|4         |0.1              |
+|L-RAB-12  |Rabat     |17:17:21|17:17:21|1         |0.0              |
+|L-CAS-39  |Casablanca|17:17:14|17:17:15|2         |0.0              |
+|L-CAS-15  |Casablanca|19:33:22|19:33:22|1         |0.0              |
+|L-CAS-03  |Casablanca|17:17:16|17:17:21|7         |0.1              |
+|L-RAB-02  |Rabat     |17:17:14|17:17:14|1         |0.0              |
+|L-RAB-10  |Rabat     |17:17:16|17:17:16|1         |0.0              |
+|L-RAB-19  |Rabat     |19:28:58|19:28:58|1         |0.0              |
+|L-RAB-19  |Rabat     |17:17:18|17:17:23|3         |0.1              |
+|L-TAN-10  |Tanger    |17:07:45|17:07:45|1         |0.0              |
+|L-RAB-18  |Rabat     |17:17:20|17:17:22|3         |0.0              |
+|L-TAN-12  |Tanger    |17:17:15|17:17:16|2         |0.0              |
+|L-CAS-01  |Casablanca|19:33:35|19:33:35|1         |0.0              |
+|L-RAB-20  |Rabat     |17:17:18|17:17:22|2         |0.1              |
+|L-CAS-06  |Casablanca|17:17:19|17:17:22|5         |0.1              |
+|L-RAB-14  |Rabat     |17:17:19|17:17:19|1         |0.0              |
+|L-CAS-07  |Casablanca|17:17:17|17:17:23|4         |0.1              |
+|L-CAS-15  |Casablanca|17:17:15|17:17:23|6         |0.1              |
+|L-RAB-15  |Rabat     |17:17:14|17:17:14|1         |0.0              |
+|L-TAN-10  |Tanger    |17:17:16|17:17:24|4         |0.1              |
+|L-CAS-33  |Casablanca|17:17:18|17:17:24|2         |0.1              |
+|L-CAS-38  |Casablanca|17:17:23|17:17:23|1         |0.0              |
+|L-CAS-16  |Casablanca|17:17:17|17:17:18|3         |0.0              |
+|L-TAN-07  |Tanger    |17:17:20|17:17:20|1         |0.0              |
+|L-CAS-09  |Casablanca|17:17:14|17:17:21|3         |0.1              |
+|L-TAN-01  |Tanger    |17:17:18|17:17:23|5         |0.1              |
+|L-TAN-08  |Tanger    |17:17:14|17:17:23|3         |0.2              |
+|L-CAS-40  |Casablanca|17:17:20|17:17:22|3         |0.0              |
+|L-CAS-21  |Casablanca|17:17:18|17:17:23|2         |0.1              |
+|L-CAS-34  |Casablanca|17:17:15|17:17:15|1         |0.0              |
+|L-CAS-02  |Casablanca|17:17:14|17:17:23|5         |0.2              |
+|L-MAR-03  |Marrakech |17:17:15|17:17:23|7         |0.1              |
+|L-RAB-07  |Rabat     |19:28:47|19:28:47|1         |0.0              |
+|L-CAS-27  |Casablanca|17:17:17|17:17:20|2         |0.1              |
+|L-RAB-07  |Rabat     |17:17:19|17:17:19|1         |0.0              |
+|L-TAN-03  |Tanger    |17:17:16|17:17:21|4         |0.1              |
+|L-TAN-07  |Tanger    |17:02:35|17:02:35|1         |0.0              |
+|L-MAR-02  |Marrakech |17:17:13|17:17:15|2         |0.0              |
+|L-CAS-23  |Casablanca|17:17:14|17:17:19|4         |0.1              |
++----------+----------+--------+--------+----------+-----------------+
+only showing top 40 rows
+[progres] annulations_glissantes batch=15 lignes=549 watermark=2026-12-01T19:38:37.000Z rejetees_par_watermark=0 lignes_en_etat=16 offsets_fin={"logOffset":15}
+[progres] sessions_livreurs batch=15 lignes=549 watermark=2026-12-01T19:38:37.000Z rejetees_par_watermark=0 lignes_en_etat=114 offsets_fin={"logOffset":15}
+-------------------------------------------
+Batch: 16
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:40|19:50|Casablanca|94      |1109   |7.8                |
+|19:45|19:55|Tanger    |19      |253    |7.0                |
+|19:35|19:45|Tanger    |9       |144    |5.9                |
+|19:45|19:55|Rabat     |21      |246    |7.9                |
+|19:40|19:50|Marrakech |43      |373    |10.3               |
+|19:30|19:40|Tanger    |2       |10     |16.7               |
+|19:40|19:50|Rabat     |28      |385    |6.8                |
+|19:35|19:45|Casablanca|30      |405    |6.9                |
+|19:45|19:55|Marrakech |27      |249    |9.8                |
+|19:40|19:50|Tanger    |26      |392    |6.2                |
+|19:45|19:55|Casablanca|66      |724    |8.4                |
++-----+-----+----------+--------+-------+-------------------+
+[progres] silver_orders_clean batch=18 lignes=579 watermark=2026-12-01T19:39:28.000Z rejetees_par_watermark=6 lignes_en_etat=8191 offsets_fin={"orders":{"2":11398,"1":10993,"0":11086}}
+[progres] annulations_glissantes batch=16 lignes=440 watermark=2026-12-01T19:39:05.000Z rejetees_par_watermark=0 lignes_en_etat=16 offsets_fin={"logOffset":16}
+-------------------------------------------
+Batch: 16
+-------------------------------------------
++----------+----------+--------+--------+----------+-----------------+
+|courier_id|city      |debut   |fin     |evenements|duree_travail_min|
++----------+----------+--------+--------+----------+-----------------+
+|L-RAB-07  |Rabat     |19:33:53|19:33:53|1         |0.0              |
+|L-CAS-35  |Casablanca|19:33:56|19:34:04|2         |0.1              |
+|L-RAB-17  |Rabat     |19:33:48|19:33:48|1         |0.0              |
++----------+----------+--------+--------+----------+-----------------+
+[progres] sessions_livreurs batch=16 lignes=440 watermark=2026-12-01T19:39:05.000Z rejetees_par_watermark=0 lignes_en_etat=112 offsets_fin={"logOffset":16}
+[progres] silver_orders_clean batch=19 lignes=316 watermark=2026-12-01T19:39:57.000Z rejetees_par_watermark=7 lignes_en_etat=8488 offsets_fin={"orders":{"2":11510,"1":11093,"0":11190}}
+-------------------------------------------
+Batch: 17
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:40|19:50|Casablanca|103     |1216   |7.8                |
+|19:45|19:55|Tanger    |23      |281    |7.6                |
+|19:35|19:45|Tanger    |9       |145    |5.8                |
+|19:45|19:55|Rabat     |25      |282    |8.1                |
+|19:40|19:50|Rabat     |32      |421    |7.1                |
+|19:40|19:50|Marrakech |48      |412    |10.4               |
+|19:35|19:45|Marrakech |17      |127    |11.8               |
+|19:35|19:45|Casablanca|30      |410    |6.8                |
+|19:45|19:55|Marrakech |31      |288    |9.7                |
+|19:40|19:50|Tanger    |30      |421    |6.7                |
+|19:45|19:55|Casablanca|75      |826    |8.3                |
++-----+-----+----------+--------+-------+-------------------+
+[progres] silver_orders_clean batch=20 lignes=150 watermark=2026-12-01T19:40:13.000Z rejetees_par_watermark=5 lignes_en_etat=8632 offsets_fin={"orders":{"2":11559,"1":11149,"0":11235}}
+-------------------------------------------
+Batch: 17
+-------------------------------------------
+[progres] annulations_glissantes batch=17 lignes=564 watermark=2026-12-01T19:39:28.000Z rejetees_par_watermark=0 lignes_en_etat=16 offsets_fin={"logOffset":17}
++----------+---------+--------+--------+----------+-----------------+
+|courier_id|city     |debut   |fin     |evenements|duree_travail_min|
++----------+---------+--------+--------+----------+-----------------+
+|L-MAR-07  |Marrakech|19:34:28|19:34:28|1         |0.0              |
+|L-TAN-05  |Tanger   |19:34:22|19:34:22|1         |0.0              |
++----------+---------+--------+--------+----------+-----------------+
+[progres] gold_kpi_city_10min batch=9 lignes=387 watermark=2026-12-01T16:41:39.000Z rejetees_par_watermark=0 lignes_en_etat=8 offsets_fin={"logOffset":8}
+[progres] sessions_livreurs batch=17 lignes=564 watermark=2026-12-01T19:39:28.000Z rejetees_par_watermark=0 lignes_en_etat=112 offsets_fin={"logOffset":17}
+[progres] silver_orders_clean batch=21 lignes=389 watermark=2026-12-01T19:40:20.000Z rejetees_par_watermark=5 lignes_en_etat=9013 offsets_fin={"orders":{"2":11689,"1":11281,"0":11362}}
+-------------------------------------------
+Batch: 18
+-------------------------------------------
++----------+---------+--------+--------+----------+-----------------+
+|courier_id|city     |debut   |fin     |evenements|duree_travail_min|
++----------+---------+--------+--------+----------+-----------------+
+|L-MAR-12  |Marrakech|19:30:50|19:34:35|2         |3.8              |
++----------+---------+--------+--------+----------+-----------------+
+-------------------------------------------
+Batch: 18
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:40|19:50|Casablanca|103     |1226   |7.8                |
+|19:45|19:55|Tanger    |24      |316    |7.1                |
+|19:35|19:45|Tanger    |9       |146    |5.8                |
+|19:50|20:00|Casablanca|1       |71     |1.4                |
+|19:45|19:55|Rabat     |26      |303    |7.9                |
+|19:50|20:00|Marrakech |0       |19     |0.0                |
+|19:40|19:50|Marrakech |48      |415    |10.4               |
+|19:50|20:00|Tanger    |0       |31     |0.0                |
+|19:40|19:50|Rabat     |32      |424    |7.0                |
+|19:35|19:45|Casablanca|30      |412    |6.8                |
+|19:35|19:45|Rabat     |8       |146    |5.2                |
+|19:45|19:55|Casablanca|76      |905    |7.7                |
+|19:45|19:55|Marrakech |31      |310    |9.1                |
+|19:40|19:50|Tanger    |31      |426    |6.8                |
+|19:50|20:00|Rabat     |1       |18     |5.3                |
+|19:30|19:40|Rabat     |3       |11     |21.4               |
++-----+-----+----------+--------+-------+-------------------+
+[progres] sessions_livreurs batch=18 lignes=444 watermark=2026-12-01T19:39:57.000Z rejetees_par_watermark=0 lignes_en_etat=115 offsets_fin={"logOffset":18}
+[progres] annulations_glissantes batch=18 lignes=444 watermark=2026-12-01T19:39:57.000Z rejetees_par_watermark=0 lignes_en_etat=20 offsets_fin={"logOffset":18}
+-------------------------------------------
+Batch: 19
+-------------------------------------------
++----------+----------+--------+--------+----------+-----------------+
+|courier_id|city      |debut   |fin     |evenements|duree_travail_min|
++----------+----------+--------+--------+----------+-----------------+
+|L-CAS-22  |Casablanca|19:35:03|19:35:03|1         |0.0              |
++----------+----------+--------+--------+----------+-----------------+
+[progres] silver_orders_clean batch=22 lignes=398 watermark=2026-12-01T19:40:40.000Z rejetees_par_watermark=9 lignes_en_etat=9393 offsets_fin={"orders":{"2":11817,"1":11432,"0":11481}}
+-------------------------------------------
+Batch: 19
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:45|19:55|Tanger    |26      |340    |7.1                |
+|19:40|19:50|Casablanca|104     |1227   |7.8                |
+|19:35|19:45|Tanger    |9       |147    |5.8                |
+|19:50|20:00|Marrakech |0       |41     |0.0                |
+|19:45|19:55|Rabat     |29      |323    |8.2                |
+|19:50|20:00|Casablanca|6       |123    |4.7                |
+|19:35|19:45|Casablanca|30      |413    |6.8                |
+|19:50|20:00|Tanger    |2       |55     |3.5                |
+|19:40|19:50|Marrakech |48      |415    |10.4               |
+|19:35|19:45|Marrakech |17      |127    |11.8               |
+|19:40|19:50|Rabat     |33      |424    |7.2                |
+|19:45|19:55|Casablanca|82      |957    |7.9                |
+|19:40|19:50|Tanger    |31      |427    |6.8                |
+|19:45|19:55|Marrakech |31      |332    |8.5                |
+|19:50|20:00|Rabat     |3       |38     |7.3                |
++-----+-----+----------+--------+-------+-------------------+
+[progres] sessions_livreurs batch=19 lignes=381 watermark=2026-12-01T19:40:20.000Z rejetees_par_watermark=0 lignes_en_etat=114 offsets_fin={"logOffset":19}
+[progres] annulations_glissantes batch=19 lignes=381 watermark=2026-12-01T19:40:20.000Z rejetees_par_watermark=0 lignes_en_etat=16 offsets_fin={"logOffset":19}
+[progres] gold_kpi_city_10min batch=10 lignes=9204 watermark=2026-12-01T16:41:59.000Z rejetees_par_watermark=0 lignes_en_etat=31 offsets_fin={"logOffset":9}
+[progres] silver_orders_clean batch=23 lignes=400 watermark=2026-12-01T19:40:59.000Z rejetees_par_watermark=11 lignes_en_etat=9773 offsets_fin={"orders":{"2":11955,"1":11557,"0":11618}}
+-------------------------------------------
+Batch: 20
+-------------------------------------------
++----------+----------+--------+--------+----------+-----------------+
+|courier_id|city      |debut   |fin     |evenements|duree_travail_min|
++----------+----------+--------+--------+----------+-----------------+
+|L-CAS-03  |Casablanca|19:35:26|19:35:26|1         |0.0              |
++----------+----------+--------+--------+----------+-----------------+
+-------------------------------------------
+Batch: 20
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:40|19:50|Casablanca|104     |1228   |7.8                |
+|19:45|19:55|Tanger    |28      |354    |7.3                |
+|19:35|19:45|Tanger    |9       |147    |5.8                |
+|19:50|20:00|Casablanca|8       |179    |4.3                |
+|19:50|20:00|Marrakech |3       |64     |4.5                |
+|19:45|19:55|Rabat     |33      |341    |8.8                |
+|19:40|19:50|Marrakech |48      |416    |10.3               |
+|19:50|20:00|Tanger    |4       |68     |5.6                |
+|19:40|19:50|Rabat     |33      |426    |7.2                |
+|19:35|19:45|Rabat     |8       |147    |5.2                |
+|19:35|19:45|Casablanca|30      |414    |6.8                |
+|19:45|19:55|Marrakech |34      |356    |8.7                |
+|19:50|20:00|Rabat     |7       |55     |11.3               |
+|19:45|19:55|Casablanca|84      |1013   |7.7                |
+|19:40|19:50|Tanger    |31      |428    |6.8                |
++-----+-----+----------+--------+-------+-------------------+
+[progres] sessions_livreurs batch=20 lignes=381 watermark=2026-12-01T19:40:39.000Z rejetees_par_watermark=0 lignes_en_etat=114 offsets_fin={"logOffset":20}
+[progres] annulations_glissantes batch=20 lignes=381 watermark=2026-12-01T19:40:40.000Z rejetees_par_watermark=0 lignes_en_etat=16 offsets_fin={"logOffset":20}
+[progres] gold_kpi_city_10min batch=11 lignes=762 watermark=2026-12-01T19:40:20.000Z rejetees_par_watermark=0 lignes_en_etat=8 offsets_fin={"logOffset":10}
+-------------------------------------------
+Batch: 21
+-------------------------------------------
++----------+----------+--------+--------+----------+-----------------+
+|courier_id|city      |debut   |fin     |evenements|duree_travail_min|
++----------+----------+--------+--------+----------+-----------------+
+|L-CAS-34  |Casablanca|19:31:47|19:35:53|2         |4.1              |
++----------+----------+--------+--------+----------+-----------------+
+[progres] silver_orders_clean batch=24 lignes=400 watermark=2026-12-01T19:41:19.000Z rejetees_par_watermark=5 lignes_en_etat=10157 offsets_fin={"orders":{"2":12092,"1":11679,"0":11759}}
+-------------------------------------------
+Batch: 21
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:45|19:55|Tanger    |32      |374    |7.9                |
+|19:40|19:50|Casablanca|104     |1230   |7.8                |
+|19:35|19:45|Tanger    |9       |147    |5.8                |
+|19:50|20:00|Marrakech |4       |86     |4.4                |
+|19:45|19:55|Rabat     |34      |358    |8.7                |
+|19:50|20:00|Casablanca|12      |229    |5.0                |
+|19:35|19:45|Casablanca|30      |414    |6.8                |
+|19:40|19:50|Marrakech |48      |416    |10.3               |
+|19:50|20:00|Tanger    |8       |87     |8.4                |
+|19:40|19:50|Rabat     |33      |427    |7.2                |
+|19:45|19:55|Casablanca|88      |1065   |7.6                |
+|19:45|19:55|Marrakech |35      |378    |8.5                |
+|19:40|19:50|Tanger    |31      |429    |6.7                |
+|19:50|20:00|Rabat     |8       |71     |10.1               |
++-----+-----+----------+--------+-------+-------------------+
+[progres] sessions_livreurs batch=21 lignes=382 watermark=2026-12-01T19:40:59.000Z rejetees_par_watermark=0 lignes_en_etat=116 offsets_fin={"logOffset":21}
+[progres] annulations_glissantes batch=21 lignes=382 watermark=2026-12-01T19:40:59.000Z rejetees_par_watermark=0 lignes_en_etat=16 offsets_fin={"logOffset":21}
+[progres] silver_orders_clean batch=25 lignes=401 watermark=2026-12-01T19:41:39.000Z rejetees_par_watermark=9 lignes_en_etat=10540 offsets_fin={"orders":{"2":12244,"1":11793,"0":11894}}
+-------------------------------------------
+Batch: 22
+-------------------------------------------
++----------+----+-----+---+----------+-----------------+
+|courier_id|city|debut|fin|evenements|duree_travail_min|
++----------+----+-----+---+----------+-----------------+
++----------+----+-----+---+----------+-----------------+
+-------------------------------------------
+Batch: 22
+-------------------------------------------
+[progres] sessions_livreurs batch=22 lignes=386 watermark=2026-12-01T19:41:19.000Z rejetees_par_watermark=0 lignes_en_etat=118 offsets_fin={"logOffset":22}
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:45|19:55|Tanger    |35      |399    |8.1                |
+|19:35|19:45|Tanger    |9       |147    |5.8                |
+|19:40|19:50|Casablanca|104     |1232   |7.8                |
+|19:50|20:00|Marrakech |6       |109    |5.2                |
+|19:45|19:55|Rabat     |36      |384    |8.6                |
+|19:50|20:00|Casablanca|18      |274    |6.2                |
+|19:50|20:00|Tanger    |11      |112    |8.9                |
+|19:40|19:50|Marrakech |48      |417    |10.3               |
+|19:40|19:50|Rabat     |33      |427    |7.2                |
+|19:35|19:45|Casablanca|30      |414    |6.8                |
+|19:35|19:45|Rabat     |8       |147    |5.2                |
+|19:45|19:55|Casablanca|94      |1112   |7.8                |
+|19:40|19:50|Tanger    |31      |429    |6.7                |
+|19:50|20:00|Rabat     |10      |97     |9.3                |
+|19:45|19:55|Marrakech |37      |402    |8.4                |
++-----+-----+----------+--------+-------+-------------------+
+[progres] gold_kpi_city_10min batch=12 lignes=382 watermark=2026-12-01T19:40:59.000Z rejetees_par_watermark=0 lignes_en_etat=8 offsets_fin={"logOffset":11}
+[progres] annulations_glissantes batch=22 lignes=386 watermark=2026-12-01T19:41:19.000Z rejetees_par_watermark=0 lignes_en_etat=16 offsets_fin={"logOffset":22}
+[progres] gold_kpi_city_10min batch=13 lignes=771 watermark=2026-12-01T19:41:19.000Z rejetees_par_watermark=0 lignes_en_etat=8 offsets_fin={"logOffset":12}
+[progres] silver_orders_clean batch=26 lignes=400 watermark=2026-12-01T19:42:00.000Z rejetees_par_watermark=10 lignes_en_etat=10910 offsets_fin={"orders":{"2":12376,"1":11925,"0":12030}}
+-------------------------------------------
+Batch: 23
+-------------------------------------------
++----------+----------+--------+--------+----------+-----------------+
+|courier_id|city      |debut   |fin     |evenements|duree_travail_min|
++----------+----------+--------+--------+----------+-----------------+
+|L-CAS-11  |Casablanca|19:36:30|19:36:30|1         |0.0              |
++----------+----------+--------+--------+----------+-----------------+
+-------------------------------------------
+Batch: 23
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:40|19:50|Casablanca|104     |1234   |7.8                |
+|19:45|19:55|Tanger    |36      |419    |7.9                |
+|19:35|19:45|Tanger    |9       |147    |5.8                |
+|19:50|20:00|Casablanca|24      |326    |6.9                |
+|19:45|19:55|Rabat     |39      |399    |8.9                |
+|19:50|20:00|Marrakech |7       |123    |5.4                |
+|19:40|19:50|Rabat     |33      |429    |7.1                |
+|19:40|19:50|Marrakech |48      |418    |10.3               |
+|19:50|20:00|Tanger    |12      |131    |8.4                |
+|19:35|19:45|Casablanca|30      |416    |6.7                |
+|19:50|20:00|Rabat     |13      |110    |10.6               |
+|19:45|19:55|Marrakech |38      |417    |8.4                |
+|19:40|19:50|Tanger    |31      |430    |6.7                |
+|19:45|19:55|Casablanca|100     |1164   |7.9                |
++-----+-----+----------+--------+-------+-------------------+
+[progres] sessions_livreurs batch=23 lignes=385 watermark=2026-12-01T19:41:39.000Z rejetees_par_watermark=0 lignes_en_etat=114 offsets_fin={"logOffset":23}
+[progres] annulations_glissantes batch=23 lignes=385 watermark=2026-12-01T19:41:39.000Z rejetees_par_watermark=0 lignes_en_etat=16 offsets_fin={"logOffset":23}
+[progres] gold_kpi_city_10min batch=14 lignes=0 watermark=2026-12-01T19:42:00.000Z rejetees_par_watermark=0 lignes_en_etat=8 offsets_fin={"logOffset":12}
+-------------------------------------------
+Batch: 24
+-------------------------------------------
++----------+----------+--------+--------+----------+-----------------+
+|courier_id|city      |debut   |fin     |evenements|duree_travail_min|
++----------+----------+--------+--------+----------+-----------------+
+|L-CAS-09  |Casablanca|19:36:52|19:36:52|1         |0.0              |
+|L-CAS-17  |Casablanca|19:36:54|19:36:54|1         |0.0              |
++----------+----------+--------+--------+----------+-----------------+
+[progres] silver_orders_clean batch=27 lignes=400 watermark=2026-12-01T19:42:20.000Z rejetees_par_watermark=10 lignes_en_etat=11288 offsets_fin={"orders":{"2":12516,"1":12056,"0":12159}}
+-------------------------------------------
+Batch: 24
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:45|19:55|Tanger    |37      |442    |7.7                |
+|19:35|19:45|Tanger    |9       |147    |5.8                |
+|19:40|19:50|Casablanca|104     |1236   |7.8                |
+|19:45|19:55|Rabat     |39      |413    |8.6                |
+|19:50|20:00|Marrakech |9       |139    |6.1                |
+|19:50|20:00|Casablanca|31      |386    |7.4                |
+|19:35|19:45|Casablanca|30      |417    |6.7                |
+|19:50|20:00|Tanger    |13      |154    |7.8                |
+|19:40|19:50|Marrakech |48      |423    |10.2               |
+|19:35|19:45|Marrakech |17      |129    |11.6               |
+|19:40|19:50|Rabat     |33      |432    |7.1                |
+|19:35|19:45|Rabat     |8       |148    |5.1                |
+|19:50|20:00|Rabat     |13      |122    |9.6                |
+|19:40|19:50|Tanger    |31      |430    |6.7                |
+|19:45|19:55|Marrakech |40      |436    |8.4                |
+|19:45|19:55|Casablanca|107     |1225   |8.0                |
++-----+-----+----------+--------+-------+-------------------+
+[progres] sessions_livreurs batch=24 lignes=381 watermark=2026-12-01T19:41:59.000Z rejetees_par_watermark=0 lignes_en_etat=113 offsets_fin={"logOffset":24}
+[progres] annulations_glissantes batch=24 lignes=381 watermark=2026-12-01T19:42:00.000Z rejetees_par_watermark=0 lignes_en_etat=16 offsets_fin={"logOffset":24}
+[progres] gold_kpi_city_10min batch=15 lignes=381 watermark=2026-12-01T19:42:00.000Z rejetees_par_watermark=0 lignes_en_etat=8 offsets_fin={"logOffset":13}
+-------------------------------------------
+Batch: 25
+-------------------------------------------
++----------+----------+--------+--------+----------+-----------------+
+|courier_id|city      |debut   |fin     |evenements|duree_travail_min|
++----------+----------+--------+--------+----------+-----------------+
+|L-TAN-12  |Tanger    |19:29:32|19:37:09|3         |7.6              |
+|L-RAB-10  |Rabat     |19:32:21|19:37:07|2         |4.8              |
+|L-CAS-07  |Casablanca|19:37:08|19:37:08|1         |0.0              |
+|L-MAR-13  |Marrakech |19:28:57|19:37:13|4         |8.3              |
++----------+----------+--------+--------+----------+-----------------+
+[progres] silver_orders_clean batch=28 lignes=400 watermark=2026-12-01T19:42:39.000Z rejetees_par_watermark=5 lignes_en_etat=11670 offsets_fin={"orders":{"2":12645,"1":12196,"0":12290}}
+-------------------------------------------
+Batch: 25
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:45|19:55|Tanger    |39      |466    |7.7                |
+|19:40|19:50|Casablanca|104     |1237   |7.8                |
+|19:45|19:55|Rabat     |42      |426    |9.0                |
+|19:50|20:00|Marrakech |9       |161    |5.3                |
+|19:50|20:00|Casablanca|34      |456    |6.9                |
+|19:35|19:45|Casablanca|30      |418    |6.7                |
+|19:40|19:50|Rabat     |33      |432    |7.1                |
+|19:35|19:45|Rabat     |8       |148    |5.1                |
+|19:50|20:00|Tanger    |15      |178    |7.8                |
+|19:45|19:55|Casablanca|110     |1295   |7.8                |
+|19:50|20:00|Rabat     |16      |135    |10.6               |
+|19:45|19:55|Marrakech |40      |458    |8.0                |
++-----+-----+----------+--------+-------+-------------------+
+[progres] sessions_livreurs batch=25 lignes=381 watermark=2026-12-01T19:42:19.000Z rejetees_par_watermark=0 lignes_en_etat=111 offsets_fin={"logOffset":25}
+[progres] annulations_glissantes batch=25 lignes=381 watermark=2026-12-01T19:42:20.000Z rejetees_par_watermark=0 lignes_en_etat=16 offsets_fin={"logOffset":25}
+-------------------------------------------
+Batch: 26
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:45|19:55|Tanger    |39      |492    |7.3                |
+|19:35|19:45|Tanger    |9       |147    |5.8                |
+|19:40|19:50|Casablanca|104     |1239   |7.7                |
+|19:50|20:00|Marrakech |11      |177    |5.9                |
+|19:45|19:55|Rabat     |42      |444    |8.6                |
+|19:50|20:00|Casablanca|43      |509    |7.8                |
+|19:35|19:45|Casablanca|30      |419    |6.7                |
+|19:40|19:50|Rabat     |33      |434    |7.1                |
+|19:50|20:00|Tanger    |15      |204    |6.8                |
+|19:40|19:50|Marrakech |48      |424    |10.2               |
+|19:45|19:55|Casablanca|119     |1349   |8.1                |
+|19:50|20:00|Rabat     |16      |151    |9.6                |
+|19:40|19:50|Tanger    |31      |430    |6.7                |
+|19:45|19:55|Marrakech |42      |475    |8.1                |
++-----+-----+----------+--------+-------+-------------------+
+[progres] silver_orders_clean batch=29 lignes=401 watermark=2026-12-01T19:43:00.000Z rejetees_par_watermark=5 lignes_en_etat=12055 offsets_fin={"orders":{"2":12789,"1":12327,"0":12416}}
+-------------------------------------------
+Batch: 26
+-------------------------------------------
++----------+----------+--------+--------+----------+-----------------+
+|courier_id|city      |debut   |fin     |evenements|duree_travail_min|
++----------+----------+--------+--------+----------+-----------------+
+|L-CAS-40  |Casablanca|19:33:32|19:37:27|4         |3.9              |
+|L-MAR-14  |Marrakech |19:37:34|19:37:34|1         |0.0              |
+|L-CAS-13  |Casablanca|19:36:39|19:37:22|3         |0.7              |
+|L-RAB-01  |Rabat     |19:36:53|19:37:21|2         |0.5              |
++----------+----------+--------+--------+----------+-----------------+
+[progres] annulations_glissantes batch=26 lignes=387 watermark=2026-12-01T19:42:39.000Z rejetees_par_watermark=0 lignes_en_etat=16 offsets_fin={"logOffset":26}
+[progres] sessions_livreurs batch=26 lignes=387 watermark=2026-12-01T19:42:39.000Z rejetees_par_watermark=0 lignes_en_etat=106 offsets_fin={"logOffset":26}
+[progres] gold_kpi_city_10min batch=16 lignes=381 watermark=2026-12-01T19:42:20.000Z rejetees_par_watermark=0 lignes_en_etat=8 offsets_fin={"logOffset":14}
+[progres] gold_kpi_city_10min batch=17 lignes=774 watermark=2026-12-01T19:42:39.000Z rejetees_par_watermark=0 lignes_en_etat=8 offsets_fin={"logOffset":15}
+-------------------------------------------
+Batch: 27
+-------------------------------------------
++----------+----------+--------+--------+----------+-----------------+
+|courier_id|city      |debut   |fin     |evenements|duree_travail_min|
++----------+----------+--------+--------+----------+-----------------+
+|L-CAS-36  |Casablanca|19:34:27|19:37:49|4         |3.4              |
+|L-TAN-13  |Tanger    |19:33:59|19:37:55|4         |3.9              |
++----------+----------+--------+--------+----------+-----------------+
+-------------------------------------------
+Batch: 27
+-------------------------------------------
+[progres] silver_orders_clean batch=30 lignes=399 watermark=2026-12-01T19:43:20.000Z rejetees_par_watermark=6 lignes_en_etat=12432 offsets_fin={"orders":{"2":12928,"1":12443,"0":12560}}
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:40|19:50|Casablanca|104     |1240   |7.7                |
+|19:45|19:55|Tanger    |40      |517    |7.2                |
+|19:35|19:45|Tanger    |9       |147    |5.8                |
+|19:50|20:00|Casablanca|47      |563    |7.7                |
+|19:45|19:55|Rabat     |43      |464    |8.5                |
+|19:50|20:00|Marrakech |14      |199    |6.6                |
+|19:40|19:50|Marrakech |48      |424    |10.2               |
+|19:50|20:00|Tanger    |16      |228    |6.6                |
+|19:35|19:45|Casablanca|30      |420    |6.7                |
+|19:45|19:55|Marrakech |45      |497    |8.3                |
+|19:40|19:50|Tanger    |31      |431    |6.7                |
+|19:50|20:00|Rabat     |17      |171    |9.0                |
+|19:45|19:55|Casablanca|123     |1403   |8.1                |
++-----+-----+----------+--------+-------+-------------------+
+[progres] sessions_livreurs batch=27 lignes=387 watermark=2026-12-01T19:42:59.000Z rejetees_par_watermark=0 lignes_en_etat=104 offsets_fin={"logOffset":27}
+[progres] annulations_glissantes batch=27 lignes=387 watermark=2026-12-01T19:43:00.000Z rejetees_par_watermark=0 lignes_en_etat=16 offsets_fin={"logOffset":27}
+[progres] gold_kpi_city_10min batch=18 lignes=382 watermark=2026-12-01T19:43:20.000Z rejetees_par_watermark=0 lignes_en_etat=8 offsets_fin={"logOffset":16}
+[progres] silver_orders_clean batch=31 lignes=400 watermark=2026-12-01T19:43:39.000Z rejetees_par_watermark=4 lignes_en_etat=12813 offsets_fin={"orders":{"2":13063,"1":12583,"0":12685}}
+-------------------------------------------
+Batch: 28
+-------------------------------------------
++----------+----+-----+---+----------+-----------------+
+|courier_id|city|debut|fin|evenements|duree_travail_min|
++----------+----+-----+---+----------+-----------------+
++----------+----+-----+---+----------+-----------------+
+-------------------------------------------
+Batch: 28
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:40|19:50|Casablanca|104     |1243   |7.7                |
+|19:45|19:55|Tanger    |40      |537    |6.9                |
+|19:50|20:00|Casablanca|51      |604    |7.8                |
+|19:45|19:55|Rabat     |45      |484    |8.5                |
+|19:50|20:00|Marrakech |15      |221    |6.4                |
+|19:40|19:50|Marrakech |48      |425    |10.1               |
+|19:40|19:50|Rabat     |33      |435    |7.1                |
+|19:35|19:45|Marrakech |17      |130    |11.6               |
+|19:50|20:00|Tanger    |16      |248    |6.1                |
+|19:35|19:45|Casablanca|30      |421    |6.7                |
+|19:45|19:55|Marrakech |46      |519    |8.1                |
+|19:50|20:00|Rabat     |19      |190    |9.1                |
+|19:40|19:50|Tanger    |31      |431    |6.7                |
+|19:45|19:55|Casablanca|127     |1446   |8.1                |
++-----+-----+----------+--------+-------+-------------------+
+[progres] sessions_livreurs batch=28 lignes=382 watermark=2026-12-01T19:43:20.000Z rejetees_par_watermark=0 lignes_en_etat=104 offsets_fin={"logOffset":28}
+[progres] annulations_glissantes batch=28 lignes=382 watermark=2026-12-01T19:43:20.000Z rejetees_par_watermark=0 lignes_en_etat=16 offsets_fin={"logOffset":28}
+[progres] gold_kpi_city_10min batch=19 lignes=0 watermark=2026-12-01T19:43:39.000Z rejetees_par_watermark=0 lignes_en_etat=8 offsets_fin={"logOffset":16}
+[progres] silver_orders_clean batch=32 lignes=400 watermark=2026-12-01T19:43:59.000Z rejetees_par_watermark=11 lignes_en_etat=13185 offsets_fin={"orders":{"2":13195,"1":12707,"0":12829}}
+-------------------------------------------
+Batch: 29
+-------------------------------------------
++----------+----+-----+---+----------+-----------------+
+|courier_id|city|debut|fin|evenements|duree_travail_min|
++----------+----+-----+---+----------+-----------------+
++----------+----+-----+---+----------+-----------------+
+-------------------------------------------
+Batch: 29
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:45|19:55|Tanger    |41      |556    |6.9                |
+|19:40|19:50|Casablanca|104     |1243   |7.7                |
+|19:50|20:00|Marrakech |18      |237    |7.1                |
+|19:45|19:55|Rabat     |47      |497    |8.6                |
+|19:50|20:00|Casablanca|55      |666    |7.6                |
+|19:35|19:45|Casablanca|30      |421    |6.7                |
+|19:40|19:50|Rabat     |33      |435    |7.1                |
+|19:50|20:00|Tanger    |17      |267    |6.0                |
+|19:40|19:50|Marrakech |48      |425    |10.1               |
+|19:35|19:45|Marrakech |17      |130    |11.6               |
+|19:45|19:55|Casablanca|131     |1508   |8.0                |
+|19:45|19:55|Marrakech |49      |535    |8.4                |
+|19:50|20:00|Rabat     |21      |203    |9.4                |
+|19:40|19:50|Tanger    |31      |431    |6.7                |
++-----+-----+----------+--------+-------+-------------------+
+[progres] sessions_livreurs batch=29 lignes=391 watermark=2026-12-01T19:43:39.000Z rejetees_par_watermark=0 lignes_en_etat=103 offsets_fin={"logOffset":29}
+[progres] annulations_glissantes batch=29 lignes=391 watermark=2026-12-01T19:43:39.000Z rejetees_par_watermark=0 lignes_en_etat=16 offsets_fin={"logOffset":29}
+[progres] gold_kpi_city_10min batch=20 lignes=391 watermark=2026-12-01T19:43:39.000Z rejetees_par_watermark=0 lignes_en_etat=8 offsets_fin={"logOffset":17}
+-------------------------------------------
+Batch: 30
+-------------------------------------------
++----------+----+-----+---+----------+-----------------+
+|courier_id|city|debut|fin|evenements|duree_travail_min|
++----------+----+-----+---+----------+-----------------+
++----------+----+-----+---+----------+-----------------+
+[progres] silver_orders_clean batch=33 lignes=400 watermark=2026-12-01T19:44:19.000Z rejetees_par_watermark=6 lignes_en_etat=13560 offsets_fin={"orders":{"2":13318,"1":12854,"0":12959}}
+-------------------------------------------
+Batch: 30
+-------------------------------------------
++-----+-----+----------+--------+-------+-------------------+
+|debut|fin  |city      |annulees|livrees|taux_annulation_pct|
++-----+-----+----------+--------+-------+-------------------+
+|19:40|19:50|Casablanca|105     |1245   |7.8                |
+|19:45|19:55|Tanger    |44      |576    |7.1                |
+|19:50|20:00|Casablanca|59      |710    |7.7                |
+|19:45|19:55|Rabat     |49      |516    |8.7                |
+|19:50|20:00|Marrakech |19      |265    |6.7                |
+|19:50|20:00|Tanger    |20      |287    |6.5                |
+|19:40|19:50|Rabat     |33      |435    |7.1                |
+|19:40|19:50|Marrakech |48      |425    |10.1               |
+|19:35|19:45|Casablanca|30      |421    |6.7                |
+|19:45|19:55|Marrakech |50      |563    |8.2                |
+|19:50|20:00|Rabat     |23      |222    |9.4                |
+|19:40|19:50|Tanger    |31      |431    |6.7                |
+|19:45|19:55|Casablanca|136     |1554   |8.0                |
++-----+-----+----------+--------+-------+-------------------+
+[progres] sessions_livreurs batch=30 lignes=379 watermark=2026-12-01T19:43:59.000Z rejetees_par_watermark=0 lignes_en_etat=103 offsets_fin={"logOffset":30}
+[progres] annulations_glissantes batch=30 lignes=379 watermark=2026-12-01T19:43:59.000Z rejetees_par_watermark=0 lignes_en_etat=16 offsets_fin={"logOffset":30}
+26/12/01 19:54:52 ERROR TaskSchedulerImpl: Lost executor 0 on 172.21.0.6: Worker shutting down
+26/12/01 19:54:52 ERROR TaskSchedulerImpl: Lost executor 1 on 172.21.0.4: Worker shutting down
+fin run2 19:54:53

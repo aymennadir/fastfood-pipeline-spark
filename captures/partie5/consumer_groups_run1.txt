@@ -1,0 +1,8 @@
+### 16:51:19 UTC, pendant le premier lancement
+### kafka-consumer-groups.sh --list
+
+
+### kafka-get-offsets.sh (fin de chaque partition du topic orders)
+orders:0:7982
+orders:1:7720
+orders:2:8231
