@@ -134,6 +134,8 @@ docker compose exec jupyter python3 producer/producer.py --mode kafka --rate 20
 
 Le générateur injecte environ 5 % d'événements en retard (jusqu'à 15 minutes) et environ 2 % de doublons. En mode `kafka`, la vie des commandes est raccourcie (`--time-scale 0.1`) pour voir des livraisons en quelques minutes.
 
+En mode `kafka`, chaque lancement numérote ses commandes à partir de (secondes depuis 2026) × 100, par exemple `ORD-2898230397`. Deux lancements successifs ne réutilisent donc jamais le même numéro, à condition que `--rate` ne dépasse pas 100. Le mode `file` garde `ORD-0000001`, pour rester reproductible.
+
 ## Partie 1 : cluster
 
 ```powershell

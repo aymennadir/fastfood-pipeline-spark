@@ -1,24 +1,24 @@
 ﻿Offsets de depart (sources/0/0)        : {'orders': {'2': 6598, '1': 6215, '0': 6348}}
-Offsets du dernier batch valide ( 33) : {'orders': {'2': 13318, '1': 12854, '0': 12959}}
-Messages Kafka dans la plage traitee    : 19970
-Evenements uniques attendus             : 19565
-Lignes dans Silver                      : 19368
+Offsets du dernier batch valide (107) : {'orders': {'2': 24094, '1': 23506, '0': 23465}}
+Messages Kafka dans la plage traitee    : 51904
+Evenements uniques attendus             : 50877
+Lignes dans Silver                      : 50209
 Doublons dans Silver                    : 0
 Lignes Silver absentes de Kafka         : 0
-Evenements attendus absents de Silver   : 197
+Evenements attendus absents de Silver   : 668
 Retard (en minutes) des evenements absents, au moment de leur publication :
-+----+----+------+
-| min| max|nombre|
-+----+----+------+
-|10.4|15.0|   197|
-+----+----+------+
++---+----+------+
+|min| max|nombre|
++---+----+------+
+|0.0|15.0|   668|
++---+----+------+
 +-----------+---------+-------------------+-----------------------+----------+
 |order_id   |status   |event_time         |kafka_timestamp        |retard_min|
 +-----------+---------+-------------------+-----------------------+----------+
-|ORD-0006268|PICKED_UP|2026-12-01 19:42:39|2026-12-01 19:53:00.652|10.4      |
+|ORD-0000832|DELIVERED|2026-12-02 10:04:50|2026-12-02 10:04:50.791|0.0       |
+|ORD-0000546|DELIVERED|2026-12-02 10:04:21|2026-12-02 10:04:21.104|0.0       |
 |ORD-0005680|CREATED  |2026-12-01 19:40:04|2026-12-01 19:50:29.691|10.4      |
-|ORD-0001379|PICKED_UP|2026-12-01 16:40:16|2026-12-01 16:50:44.803|10.5      |
-|ORD-0005784|DELIVERED|2026-12-01 19:41:56|2026-12-01 19:52:30.258|10.6      |
-|ORD-0005940|CREATED  |2026-12-01 19:40:23|2026-12-01 19:51:01.738|10.6      |
+|ORD-0006268|PICKED_UP|2026-12-01 19:42:39|2026-12-01 19:53:00.652|10.4      |
+|ORD-0002500|DELIVERED|2026-12-02 10:00:13|2026-12-02 10:10:43.234|10.5      |
 +-----------+---------+-------------------+-----------------------+----------+
 only showing top 5 rows

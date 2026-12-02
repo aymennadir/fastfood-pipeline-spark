@@ -374,13 +374,17 @@ def run_verification(spark, args):
         .select(F.from_json(F.col("value").cast("string"), ORDER_SCHEMA).alias("o"), F.col("timestamp").alias("kafka_timestamp"))
         .select("o.order_id", "o.status", "o.event_time", "kafka_timestamp")
     )
+    # Un doublon est le MEME evenement publie deux fois : meme commande, meme statut,
+    # meme event_time. Deux evenements eloignes qui partagent (order_id, status) sont
+    # des evenements distincts, et Silver doit les garder tous les deux.
+    event_key = ["order_id", "status", "event_time"]
     messages = kafka.count()
-    expected = kafka.dropDuplicates(["order_id", "status"])
-    silver = spark.read.parquet(SILVER_PATH).select("order_id", "status")
+    expected = kafka.dropDuplicates(event_key)
+    silver = spark.read.parquet(SILVER_PATH).select(*event_key)
     silver_rows, silver_unique = silver.count(), silver.dropDuplicates().count()
 
-    missing = expected.join(silver.dropDuplicates(), ["order_id", "status"], "left_anti")
-    extra = silver.dropDuplicates().join(expected.select("order_id", "status"), ["order_id", "status"], "left_anti")
+    missing = expected.join(silver.dropDuplicates(), event_key, "left_anti")
+    extra = silver.dropDuplicates().join(expected.select(*event_key), event_key, "left_anti")
     missing = missing.withColumn(
         "retard_min", F.round((F.col("kafka_timestamp").cast("long") - F.col("event_time").cast("long")) / 60, 1)
     )

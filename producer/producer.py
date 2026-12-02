@@ -24,6 +24,10 @@ LATE_RATIO = 0.05
 DUPLICATE_RATIO = 0.02
 MAX_LATE_SECONDS = 15 * 60
 SEEDED_HISTORY_END = datetime(2026, 11, 1, tzinfo=timezone.utc).timestamp()
+
+# Mode kafka : origine et debit maximal servant a numeroter les commandes sans collision.
+KAFKA_ID_EPOCH = datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp()
+KAFKA_MAX_RATE = 100
 CANCEL_BEFORE_PICKUP = 0.05
 CANCEL_AFTER_PICKUP = 0.03
 
@@ -64,7 +68,7 @@ class Couriers:
 class OrderSimulator:
     """Produit les evenements dans l'ordre ou ils deviennent dus sur l'horloge fournie."""
 
-    def __init__(self, restaurants, rng, time_scale):
+    def __init__(self, restaurants, rng, time_scale, first_order=1):
         self.rng = rng
         self.time_scale = time_scale
         self.restaurants = restaurants
@@ -77,7 +81,7 @@ class OrderSimulator:
         }
         self.pending = []
         self.sequence = 0
-        self.next_order = 1
+        self.next_order = first_order
 
     def _schedule(self, due, order, status):
         self.sequence += 1
@@ -182,7 +186,13 @@ def run_kafka(args, rng, restaurants):
     from kafka import KafkaProducer  # import ici : le mode file n'a pas besoin de Kafka
 
     producer = KafkaProducer(bootstrap_servers=args.bootstrap, acks="all")
-    simulator = OrderSimulator(restaurants, rng, args.time_scale)
+    # Numerotation propre a ce lancement : un lancement ne cree pas plus de
+    # KAFKA_MAX_RATE commandes par seconde, donc en partant de
+    # (secondes depuis 2026) x KAFKA_MAX_RATE, chaque lancement commence au-dessus
+    # des numeros des lancements precedents. Sans cela, ORD-0000001 reviendrait a
+    # chaque lancement et designerait plusieurs commandes differentes.
+    first_order = int((time.time() - KAFKA_ID_EPOCH) * KAFKA_MAX_RATE)
+    simulator = OrderSimulator(restaurants, rng, args.time_scale, first_order)
     interval = 1 / args.rate
     sent = 0
     next_report = 500
@@ -236,6 +246,8 @@ def main():
 
     if args.mode == "file" and args.n is None:
         parser.error("--n est obligatoire en mode file")
+    if args.mode == "kafka" and args.rate > KAFKA_MAX_RATE:
+        parser.error(f"--rate ne doit pas depasser {KAFKA_MAX_RATE} en mode kafka")
     if args.time_scale is None:
         # En direct, 0.1 fait apparaitre les DELIVERED en quelques minutes.
         args.time_scale = 1.0 if args.mode == "file" else 0.1

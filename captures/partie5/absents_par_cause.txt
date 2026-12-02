@@ -1,0 +1,28 @@
+Partie 5 - bilan de la verification Kafka / Silver (02/12/2026)
+==============================================================
+
+Plage traitee : offsets de sources/0/0 jusqu'au dernier batch valide (107)
+de checkpoints/silver_orders_clean. Trois lancements du pipeline, avec deux
+arrets brutaux (mise en veille du PC le 01/12 a 16:52, extinction a 19:54).
+
+Messages Kafka dans la plage traitee      51 904
+Evenements uniques attendus               50 877   (un doublon = meme order_id, status et event_time)
+Lignes dans Silver                        50 209
+Doublons dans Silver                           0
+Lignes Silver absentes de Kafka                0
+Evenements attendus absents de Silver        668
+
+Causes des 668 absents
+----------------------
+retard > watermark      666   publies avec 10 minutes de retard ou plus : rejetes volontairement
+numero deja utilise       2   ORD-0000546 et ORD-0000832 (DELIVERED, 02/12 10:04), confondus avec
+                              les commandes du meme numero livrees le 01/12 a 19:43
+
+Controle croise : les journaux de Spark annoncent 678 lignes rejetees par le watermark
+(75 + 124 + 479 sur les trois lancements). L'ecart de 12 avec les 666 evenements uniques
+correspond aux retardataires qui etaient eux-memes en double (2 % de doublons).
+
+Cause des 2 collisions : jusqu'au 02/12, producer.py recommencait la numerotation a
+ORD-0000001 a chaque lancement. Au redemarrage, l'etat du dedoublonnage gardait encore
+les cles de la veille, le watermark n'ayant pas encore avance. Le generateur numerote
+desormais chaque lancement a partir de (secondes depuis 2026) x 100 en mode kafka.
