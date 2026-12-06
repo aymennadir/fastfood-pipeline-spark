@@ -5,8 +5,9 @@ data/orders_history_benchmark.jsonl
 # Enonce du projet (document de l'enseignant)
 Projet FastFood.pdf
 
-# Notes personnelles de revision (hors livrable)
+# Notes personnelles de revision et de soutenance (hors livrable)
 rapport/explication_projet.*
+rapport/soutenance.*
 
 # Fichiers intermediaires de LaTeX
 *.aux

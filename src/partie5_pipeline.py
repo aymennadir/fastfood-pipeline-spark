@@ -272,7 +272,7 @@ class ProgressLog(StreamingQueryListener):
         progress = event.progress
         source = progress.sources[0] if progress.sources else None
         line = (
-            f"[progres] {progress.name} batch={progress.batchId} lignes={progress.numInputRows}"
+            f"[progres] {progress.timestamp[11:19]} {progress.name} batch={progress.batchId} lignes={progress.numInputRows}"
             f" watermark={(progress.eventTime or {}).get('watermark', '-')}"
         )
         if progress.stateOperators:

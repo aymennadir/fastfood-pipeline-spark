@@ -58,6 +58,8 @@ Les commandes de FastFood.ma, une plateforme fictive de livraison de repas à Ca
 │   ├── partie5_pipeline.py
 │   ├── partie6_graphframes.py  Graphe en PySpark (GraphFrames) et figures
 │   └── partie6_graphx.scala    Le même graphe en Scala (GraphX)
+├── scripts/
+│   └── preparer_soutenance.ps1 Démarre le cluster et vérifie qu'il est prêt pour une démonstration
 ├── captures/                   Captures d'écran et journaux, par partie
 └── rapport/                    Rapports PDF et sources LaTeX
 ```
@@ -115,7 +117,11 @@ docker compose up -d --build     # premier lancement : build de l'image (environ
 docker compose ps -a             # kafka-init et minio-init doivent finir en Exited (0)
 ```
 
-Après un redémarrage du PC, `docker compose start` suffit.
+Après un redémarrage du PC, `docker compose start` suffit. Avant une démonstration, ce script démarre Docker et le cluster si besoin, puis vérifie les Workers, l'horloge de MinIO, le topic et les couches Gold :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\preparer_soutenance.ps1
+```
 
 | Interface | Adresse | Identifiants |
 |---|---|---|

@@ -17,6 +17,7 @@
 \usepackage{fancyhdr}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,babel}
+\usepackage{amssymb}
 \usepackage[hidelinks]{hyperref}
 \addto\captionsfrench{\renewcommand{\tablename}{Tableau}\renewcommand{\listtablename}{Liste des tableaux}\renewcommand{\listfigurename}{Liste des figures}}
 
@@ -111,7 +112,187 @@
 
 Le Jalon 1 a traité l'historique des commandes de FastFood.ma en batch. Ce second jalon porte sur le flux continu des commandes et sur l'analyse des relations entre clients, commandes, restaurants et livreurs.
 
-\textbf{Organisation du rapport.} La section~\ref{sec:p6} analyse le réseau de commandes avec GraphFrames (PySpark) et GraphX (Scala), puis compare les deux bibliothèques.
+Le générateur publie 20 événements par seconde dans le topic Kafka \texttt{orders} (3 partitions), avec environ 5\,\% d'événements en retard (jusqu'à 15 minutes) et 2\,\% de doublons. L'enjeu est d'obtenir des indicateurs justes et durables malgré ces défauts et malgré les arrêts du traitement.
+
+\textbf{Organisation du rapport.} La section~\ref{sec:p4} passe du batch au temps réel avec Structured Streaming. La section~\ref{sec:p5} construit le pipeline de production (Silver, Gold, fenêtres, reprise après arrêt) et justifie la garantie \emph{exactly-once}. La section~\ref{sec:p6} analyse le réseau de commandes avec GraphFrames et GraphX. La section~\ref{sec:conclusion} conclut.
+
+% ---------------------------------------------------------------- Partie 4
+\section{Partie 4 : Structured Streaming depuis Kafka}
+\label{sec:p4}
+
+\subsection{Le modèle de Structured Streaming}
+
+Structured Streaming traite un flux comme une \textbf{table infinie} à laquelle des lignes s'ajoutent sans fin \cite{armbrust2018}. Une requête relie une \emph{source} (ici Kafka), des \emph{transformations} écrites comme sur un DataFrame batch, et un \emph{sink} (console, fichiers, Delta). À chaque déclenchement, Spark ne traite que les nouvelles lignes et met le résultat à jour ; un \emph{checkpoint} mémorise les offsets lus et l'état des agrégations.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+ & \textbf{Micro-batch} (\texttt{trigger(processingTime=...)}) & \textbf{Continu} (\texttt{trigger(continuous=...)}) \\
+\midrule
+Fonctionnement & Petits lots à intervalle régulier & Traitement ligne par ligne, sans lot \\
+Latence & De l'ordre de la seconde & De l'ordre de la milliseconde \\
+Garantie & \emph{Exactly-once} possible & \emph{At-least-once} \\
+Opérations & Toutes, y compris agrégations, fenêtres et jointures & \texttt{select}, \texttt{filter}, \texttt{map} : aucune agrégation \\
+\bottomrule
+\end{tabularx}
+\caption[Micro-batch et traitement continu]{Micro-batch et traitement continu. Nous utilisons le micro-batch (toutes les 10 ou 20 secondes), indispensable aux agrégations.}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{l Y l}
+\toprule
+\textbf{Mode} & \textbf{Ce que le sink reçoit à chaque micro-batch} & \textbf{Utilisation} \\
+\midrule
+\texttt{append} & Les nouvelles lignes, définitives & Flux brut, Bronze, Silver, sessions \\
+\texttt{update} & Les lignes du résultat qui ont changé & Fenêtres avec watermark, Gold \\
+\texttt{complete} & Toute la table de résultat & Comptage ville $\times$ statut \\
+\bottomrule
+\end{tabularx}
+\caption{Les trois modes de sortie.}
+\end{table}
+
+\subsection{Lecture de Kafka et couche Bronze}
+
+\texttt{spark.readStream.format("kafka")} fournit pour chaque message sa clé, sa valeur (en octets), sa partition, son offset et son horodatage. La valeur est convertie en texte puis décodée par \texttt{from\_json} avec le schéma explicite de la Partie 3. Deux requêtes tournent en parallèle, chacune avec son propre checkpoint : un sink console en mode \texttt{append}, et l'écriture du message \emph{brut} en JSON dans \texttt{lake/bronze/orders\_raw/}. La couche Bronze conserve le texte d'origine : un message mal formé y resterait visible au lieu de devenir une ligne vide.
+
+\begin{lstlisting}
+Batch: 1
+|order_id   |city      |status   |amount_mad|courier_id|event_time         |partition|offset|
+|ORD-0000526|Casablanca|CREATED  |346.14    |NULL      |2026-11-29 18:49:00|2        |202   |
+|ORD-0000526|Casablanca|CREATED  |346.14    |NULL      |2026-11-29 18:49:00|2        |203   |
+[progres] console_brut batch=0 lignes=6     [progres] console_brut batch=1 lignes=287
+[progres] console_brut batch=2 lignes=114   [progres] console_brut batch=3 lignes=200
+\end{lstlisting}
+
+Après le rattrapage des messages arrivés au démarrage (batch 1), chaque micro-batch contient 200 lignes, soit 20 événements par seconde. On voit un doublon réel du générateur (\texttt{ORD-0000526}, offsets 202 et 203), qui sera retiré en Partie 5. En une minute, la couche Bronze a reçu 21 fichiers JSON. Le comptage par ville et statut en mode \texttt{complete} réaffiche toute la table à chaque batch : Casablanca \texttt{CREATED} passe de 101 (batch 1) à 188 (batch 3).
+
+\subsection{Watermark : le sort d'un événement en retard de 15 minutes}
+
+Le watermark vaut le plus grand \texttt{event\_time} déjà vu moins 10 minutes. Une fenêtre dont la fin passe sous le watermark est fermée : un événement qui y tombe est ignoré et l'état de la fenêtre est libéré. En mode \texttt{complete}, le watermark n'a aucun effet, car Spark doit garder toute la table : nous l'observons donc sur un comptage par fenêtre de 5 minutes en mode \texttt{update}. Pendant l'exécution, un script publie deux événements de test : \texttt{ORD-LATE-15MIN}, daté de 15 minutes avant l'envoi, et \texttt{ORD-LATE-05MIN}, daté de 5 minutes avant.
+
+\begin{lstlisting}
+batch=5  max_event_time=18:53:39  watermark=18:43:29  rejetees_par_watermark=1
+batch=6  max_event_time=18:53:49  watermark=18:43:39  rejetees_par_watermark=1
+batch=7  max_event_time=18:53:59  watermark=18:43:49  rejetees_par_watermark=0
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.68cm, y=1cm, font=\small]
+  \foreach \s/\e/\l in {0/5/18:35--18:40, 5/10/18:40--18:45, 10/15/18:45--18:50, 15/20/18:50--18:55} {
+    \draw[fill=gray!8] (\s,0) rectangle (\e,0.7);
+    \node[font=\scriptsize] at ({(\s+\e)/2},0.35) {\l};
+  }
+  \draw[fill=red!15] (0,0) rectangle (5,0.7);
+  \node[font=\scriptsize] at (2.5,0.35) {18:35--18:40};
+  \draw[-{Stealth}] (0,-0.25) -- (20.6,-0.25) node[right, font=\scriptsize] {event\_time};
+  \draw[very thick, orange] (8.48,-0.6) -- (8.48,1.6);
+  \node[font=\scriptsize, fill=gray!8, inner sep=1pt] at (7.5,0.35) {18:40--18:45};
+  \node[orange, align=center, font=\scriptsize] at (8.48,1.95) {watermark\\18:43:29};
+  \draw[thick, dashed] (18.65,-0.6) -- (18.65,1.6);
+  \node[align=center, font=\scriptsize] at (18.65,1.95) {max event\_time\\18:53:39};
+  \draw[{Stealth}-{Stealth}] (8.48,1.25) -- node[above, font=\scriptsize] {10 minutes} (18.65,1.25);
+  \node[red, font=\bfseries] at (3.8,-0.6) {$\times$};
+  \node[red, align=center, font=\scriptsize] at (3.8,-1.15) {ORD-LATE-15MIN\\18:38:48 : rejeté};
+  \node[green!50!black, font=\bfseries] at (13.8,-0.6) {$\checkmark$};
+  \node[green!50!black, align=center, font=\scriptsize] at (13.8,-1.15) {ORD-LATE-05MIN\\18:48:48 : compté};
+\end{tikzpicture}
+\caption[Watermark et événements en retard]{Les deux événements de test, envoyés à 18:53:48, arrivent dans le batch 6, filtré avec le watermark du batch précédent (18:43:29).}
+\end{figure}
+
+\texttt{ORD-LATE-15MIN} tombe dans la fenêtre 18:35--18:40, close puisque sa fin précède le watermark : il est \textbf{ignoré}. Le batch 6 compte exactement une ligne rejetée, le batch 7 aucune, et aucune fenêtre 18:35--18:40 n'apparaît pour Casablanca. \texttt{ORD-LATE-05MIN} tombe dans la fenêtre 18:45--18:50, encore ouverte : il est \textbf{compté}. Au démarrage en revanche, le watermark du batch précédent valait encore 1970 : des fenêtres anciennes ont été acceptées au batch 1. Le watermark ne protège qu'une fois calculé.
+
+% ---------------------------------------------------------------- Partie 5
+\section{Partie 5 : pipeline de production Spark--Kafka}
+\label{sec:p5}
+
+\subsection{Architecture des requêtes}
+
+Le script \texttt{src/partie5\_pipeline.py} lance quatre requêtes, chacune avec son checkpoint dans \texttt{lake/checkpoints/}. Spark 3.5 n'accepte deux opérateurs à état enchaînés (dédoublonnage puis agrégation) qu'en mode \texttt{append}. Seule la requête Silver lit donc Kafka et dédoublonne ; les trois autres lisent \textbf{la couche Silver comme un flux de fichiers}, ce qui réalise la chaîne Bronze $\rightarrow$ Silver $\rightarrow$ Gold.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{l l Y l}
+\toprule
+\textbf{Requête} & \textbf{Source} & \textbf{Traitement} & \textbf{Sink (mode)} \\
+\midrule
+\texttt{silver\_orders\_clean} & Kafka & Watermark 10 min, dédoublonnage, jointure, \texttt{distance\_band} & Parquet (\texttt{append}) \\
+\texttt{gold\_kpi\_city\_10min} & Silver & Fenêtre fixe de 10 min par ville & Delta, \texttt{MERGE} (\texttt{update}) \\
+\texttt{annulations\_glissantes} & Silver & Fenêtre de 10 min glissant de 5 min & Console (\texttt{update}) \\
+\texttt{sessions\_livreurs} & Silver & Fenêtre de session, 5 min d'inactivité & Console (\texttt{append}) \\
+\bottomrule
+\end{tabularx}
+\caption{Les quatre requêtes du pipeline.}
+\end{table}
+
+\subsection{Nettoyage, enrichissement et couche Silver}
+
+\begin{lstlisting}[language=Python]
+deduplicated = (orders.withWatermark("event_time", "10 minutes")
+                      .dropDuplicatesWithinWatermark(["order_id", "status"]))
+enriched = deduplicated.join(F.broadcast(restaurants), on="restaurant_id", how="left")
+\end{lstlisting}
+
+Avec \texttt{dropDuplicates(["order\_id", "status"])}, la clé ne contient pas de temps : Spark garderait chaque clé en mémoire pour toujours, malgré le watermark. \texttt{dropDuplicatesWithinWatermark} (Spark 3.5) applique les mêmes clés mais oublie une clé une fois le watermark dépassé, ce qui borne l'état. La jointure flux-statique diffuse le référentiel des restaurants à chaque executor. Le flux enrichi est écrit en Parquet dans \texttt{silver/orders\_clean/}, partitionné par ville et par date.
+
+\subsection{Fenêtres temporelles}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{l l r r r}
+\toprule
+\textbf{Fenêtre (02/12)} & \textbf{Ville} & \textbf{Commandes} & \textbf{Livraisons} & \textbf{CA (MAD)} \\
+\midrule
+10:20--10:30 & Casablanca & 1\,549 & 1\,428 & 288\,309,65 \\
+10:20--10:30 & Marrakech & 612 & 576 & 114\,153,86 \\
+10:20--10:30 & Rabat & 620 & 540 & 106\,962,91 \\
+10:20--10:30 & Tanger & 541 & 505 & 101\,566,18 \\
+\bottomrule
+\end{tabular}
+\caption[Indicateurs Gold d'une fenêtre fixe]{Extrait de la table Gold : fenêtre fixe (\emph{tumbling}) de 10 minutes.}
+\end{table}
+
+La fenêtre glissante de 10 minutes, avançant toutes les 5 minutes, calcule le taux d'annulation, rapporté aux commandes terminées dans la fenêtre : par exemple 9,8\,\% à Rabat sur 10:20--10:30 contre 7,0\,\% à Marrakech. Chaque événement appartient ici à deux fenêtres. La fenêtre de session regroupe les événements d'un livreur séparés de moins de 5 minutes ; elle n'accepte pas le mode \texttt{update}, si bien qu'une session n'est écrite qu'une fois fermée et dépassée par le watermark. Lors d'un lancement de 25 minutes sans interruption, 12 sessions de la journée ont ainsi été écrites, de 0 à 17,6 minutes de travail ; par exemple \texttt{L-TAN-14} a travaillé 17,6 minutes avec 123 événements.
+
+\subsection{Couche Gold en Delta Lake}
+
+Les indicateurs de la fenêtre fixe sont fusionnés dans la table Delta \cite{deltadoc} \texttt{gold/kpi\_city\_10min/} par un \texttt{MERGE} exécuté à chaque micro-batch (\texttt{foreachBatch}). En mode \texttt{update}, chaque ligne reçue porte les totaux complets de sa fenêtre : la ligne (fenêtre, ville) est remplacée, pas additionnée. Relue en batch, la table compte 54 lignes, et \texttt{DESCRIBE HISTORY} en montre 87 versions, une par \texttt{MERGE} :
+
+\begin{lstlisting}
+|version|heure   |operation|inserees|mises_a_jour|
+|86     |10:29:07|MERGE    |0       |7           |
+|85     |10:28:47|MERGE    |0       |5           |
+\end{lstlisting}
+
+\subsection{Offsets, checkpoints et reprise après arrêt}
+
+Pendant l'exécution, \texttt{kafka-consumer-groups.sh -{}-list} ne renvoie \textbf{aucun groupe}. Spark s'attribue lui-même les partitions et conserve ses offsets dans son checkpoint ; il n'en valide aucun dans Kafka. La position de lecture se lit donc dans le checkpoint \cite{sparkdoc} : \texttt{offsets/} contient la plage de chaque batch planifié, \texttt{commits/} les batches terminés.
+
+Le pipeline a subi deux arrêts brutaux (mise en veille du PC, puis extinction). Avant le redémarrage, \texttt{offsets/} s'arrêtait au batch 14, avec les offsets de fin \texttt{\{"2":8605,"1":8078,"0":8339\}}, et \texttt{commits/} au batch 13 : le batch 14 avait été planifié mais pas validé. Au redémarrage, Spark a rejoué le batch 14 sur exactement cette plage (104 lignes), puis le batch 15 a rattrapé les 6\,856 messages publiés pendant l'arrêt.
+
+\subsection{Garantie \emph{exactly-once}}
+
+La garantie repose sur trois éléments. \textbf{La source est rejouable} : Kafka conserve les messages, et Spark peut relire une plage d'offsets précise. \textbf{Le checkpoint est un journal d'écriture anticipée} : la plage d'un batch est enregistrée avant son traitement et validée après, donc un batch interrompu est rejoué à l'identique. \textbf{Les sinks absorbent un rejeu} : le sink fichier n'expose que les fichiers inscrits dans son journal \texttt{\_spark\_metadata}, et le \texttt{MERGE} Delta est idempotent. Un sink console n'a ni journal ni idempotence : un batch rejoué y est simplement réaffiché, d'où une garantie \emph{at-least-once} seulement.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{l r}
+\toprule
+\textbf{Vérification Kafka / Silver (trois lancements)} & \textbf{Résultat} \\
+\midrule
+Messages Kafka dans la plage traitée & 51\,904 \\
+Événements distincts attendus (même commande, statut et \texttt{event\_time}) & 50\,877 \\
+Lignes dans Silver & 50\,209 \\
+Doublons dans Silver / lignes absentes de Kafka & 0 / 0 \\
+Absents : retard supérieur au watermark / numéro de commande réutilisé & 666 / 2 \\
+\bottomrule
+\end{tabular}
+\caption[Vérification sans perte ni doublon]{Comparaison entre les messages Kafka traités et la couche Silver.}
+\end{table}
+
+Silver ne contient aucun doublon ni aucune ligne inventée. Les 666 absences dues au retard sont les rejets voulus du watermark ; Spark en annonce 678 lignes, l'écart correspondant aux retardataires eux-mêmes dupliqués. Les 2 dernières viennent d'un défaut du générateur, depuis corrigé : il recommençait la numérotation des commandes à chaque lancement, et deux commandes du 2 décembre ont été confondues avec celles du même numéro de la veille.
 
 % ---------------------------------------------------------------- Partie 6
 \section{Partie 6 : analyse de graphes avec GraphFrames et GraphX}
@@ -169,6 +350,8 @@ Avant toute analyse, nous vérifions qu'aucun identifiant de sommet n'est en dou
 
 \subsection{GraphFrames (PySpark)}
 
+GraphFrames représente un graphe par deux DataFrames et permet des requêtes de motifs déclaratives, optimisées par Catalyst \cite{dave2016}.
+
 \begin{lstlisting}[language=Python]
 graph = GraphFrame(vertices, edges)                    # colonnes id / src, dst
 degrees = graph.degrees.join(graph.inDegrees, "id", "left").join(graph.outDegrees, "id", "left")
@@ -217,7 +400,7 @@ Rabat ressort comme la ville la moins chargée par livreur (143 commandes pour 2
 
 \subsection{GraphX (Scala)}
 
-GraphX exige des identifiants de sommets numériques (\texttt{VertexId}, un \texttt{Long}). Nous les obtenons avec \texttt{zipWithIndex}, qui garantit l'unicité ; un hachage du texte aurait pu faire tomber deux identifiants sur le même entier. Les 28\,264 identifiants texte donnent bien 28\,264 entiers distincts.
+GraphX, l'API de graphes native de Spark, repose sur des RDD de sommets et d'arêtes \cite{gonzalez2014}. Elle exige des identifiants de sommets numériques (\texttt{VertexId}, un \texttt{Long}). Nous les obtenons avec \texttt{zipWithIndex}, qui garantit l'unicité ; un hachage du texte aurait pu faire tomber deux identifiants sur le même entier. Les 28\,264 identifiants texte donnent bien 28\,264 entiers distincts.
 
 \begin{lstlisting}[language=ScalaSpark]
 val ids = vertices.select("id").distinct().rdd.map(_.getString(0)).zipWithIndex().toDF("id", "vid")
@@ -303,5 +486,21 @@ Les jars sont intégrés à l'image Docker du projet : aucun téléchargement n'
 \begin{lstlisting}
 --packages graphframes:graphframes:0.8.4-spark3.5-s_2.12 --repositories https://repos.spark-packages.org
 \end{lstlisting}
+
+% ---------------------------------------------------------------- Conclusion
+\section{Conclusion et perspectives}
+\label{sec:conclusion}
+
+Le pipeline couvre désormais toute la chaîne : messages bruts en Bronze, flux dédoublonné et enrichi en Silver, indicateurs par ville et par fenêtre en Gold, et analyse du réseau de commandes. Le watermark rejette les événements trop tardifs de façon contrôlée et borne l'état. Le checkpoint et des sinks transactionnels ou idempotents permettent de reprendre après un arrêt brutal sans perte ni doublon, ce que nous avons vérifié en comparant Kafka et Silver. Enfin, GraphFrames et GraphX donnent des degrés identiques ; ils se complètent, les motifs déclaratifs d'un côté, les algorithmes itératifs de l'autre.
+
+Plusieurs limites demeurent. Les données sont simulées, donc les concentrations, les centralités et les composantes reflètent les règles du générateur. Le cluster de quatre cœurs ne permet que des mesures de temps indicatives. Les requêtes console ne servent qu'à la démonstration. En production, il faudrait des sinks durables pour les annulations et les sessions, une surveillance du retard des micro-batches, et une politique de compactage des petits fichiers des couches Silver et Gold.
+
+\begin{thebibliography}{9}\small
+\bibitem{armbrust2018} M.~Armbrust \emph{et al.}, \og Structured Streaming: A Declarative API for Real-Time Applications in Apache Spark \fg{}, \emph{ACM SIGMOD}, 2018.
+\bibitem{gonzalez2014} J.~E.~Gonzalez \emph{et al.}, \og GraphX: Graph Processing in a Distributed Dataflow Framework \fg{}, \emph{USENIX OSDI}, 2014.
+\bibitem{dave2016} A.~Dave \emph{et al.}, \og GraphFrames: an Integrated API for Mixing Graph and Relational Queries \fg{}, \emph{GRADES (ACM SIGMOD Workshop)}, 2016.
+\bibitem{sparkdoc} Apache Software Foundation, \emph{Structured Streaming Programming Guide} et \emph{GraphX Programming Guide}, Spark 3.5.3, \url{https://spark.apache.org/docs/3.5.3/}.
+\bibitem{deltadoc} Delta Lake, \emph{Documentation}, \url{https://docs.delta.io/}.
+\end{thebibliography}
 
 \end{document}

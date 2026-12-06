@@ -161,7 +161,7 @@ class ProgressLog(StreamingQueryListener):
 
     def onQueryProgress(self, event):
         progress = event.progress
-        line = f"[progres] {progress.name} batch={progress.batchId} lignes={progress.numInputRows}"
+        line = f"[progres] {progress.timestamp[11:19]} {progress.name} batch={progress.batchId} lignes={progress.numInputRows}"
         event_time = progress.eventTime or {}
         if "watermark" in event_time:
             line += f" max_event_time={event_time.get('max', '-')} watermark={event_time['watermark']}"
