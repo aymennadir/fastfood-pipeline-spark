@@ -1,0 +1,307 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\frenchsetup{AutoSpacePunctuation=false}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,babel}
+\usepackage[hidelinks]{hyperref}
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}\renewcommand{\listtablename}{Liste des tableaux}\renewcommand{\listfigurename}{Liste des figures}}
+
+\graphicspath{{./}{../captures/partie6/}}
+\definecolor{emsi}{RGB}{0,150,57}
+\definecolor{codebg}{RGB}{246,247,249}
+\definecolor{codekw}{RGB}{0,70,140}
+\definecolor{codecm}{RGB}{90,110,90}
+\definecolor{codestr}{RGB}{150,60,30}
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecm}\itshape,
+  stringstyle=\color{codestr},
+  frame=single,
+  rulecolor=\color{gray!40},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+\lstdefinelanguage{ScalaSpark}{
+  morekeywords={val,var,def,object,import,new,if,else,map,case,true,false},
+  sensitive=true,
+  morecomment=[l]{//},
+  morestring=[b]"
+}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\floatsep}{6pt}
+\setlength{\intextsep}{6pt}
+\sloppy
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small EMSI --- 5IASD G3}
+\fancyhead[R]{\small Écosystème Big Data 2 --- Jalon 2}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+% ---------------------------------------------------------------- Page de garde
+\begin{titlepage}
+\centering
+\IfFileExists{logo_emsi.png}{\includegraphics[width=0.62\textwidth]{logo_emsi.png}}{%
+  {\Large\bfseries\color{emsi} ÉCOLE MAROCAINE DES SCIENCES DE L'INGÉNIEUR}\\[0.3em]
+  {\large EMSI --- Membre de Honoris United Universities}}
+
+\vspace{2.2cm}
+{\large Module : Écosystème Big Data 2}\\[0.4em]
+{\large 5\textsuperscript{e} année --- 5IASD}
+
+\vspace{1.6cm}
+{\color{emsi}\rule{\linewidth}{1pt}}\\[0.6em]
+{\LARGE\bfseries Pipeline temps réel avec Spark et Kafka :\\[0.3em] analyse des commandes FastFood.ma}\\[0.6em]
+{\color{emsi}\rule{\linewidth}{1pt}}
+
+\vspace{0.8cm}
+{\Large Rapport du Jalon 2 --- Streaming et analyse de graphes}
+
+\vspace{2.4cm}
+\begin{tabular}{rl}
+\textbf{Réalisé par :} & Aymen NADIR \\
+ & Mohammed LEMINE \\[0.6em]
+\textbf{Classe :} & 5IASD --- Groupe 3 \\
+\end{tabular}
+
+\vfill
+{\large Année universitaire 2026--2027}
+\end{titlepage}
+
+% ---------------------------------------------------------------- Pages liminaires
+\pagenumbering{roman}
+\setcounter{page}{1}
+\tableofcontents
+\clearpage
+\listoffigures
+\vspace{1em}
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ---------------------------------------------------------------- Introduction
+\section{Introduction}
+
+Le Jalon 1 a traité l'historique des commandes de FastFood.ma en batch. Ce second jalon porte sur le flux continu des commandes et sur l'analyse des relations entre clients, commandes, restaurants et livreurs.
+
+\textbf{Organisation du rapport.} La section~\ref{sec:p6} analyse le réseau de commandes avec GraphFrames (PySpark) et GraphX (Scala), puis compare les deux bibliothèques.
+
+% ---------------------------------------------------------------- Partie 6
+\section{Partie 6 : analyse de graphes avec GraphFrames et GraphX}
+\label{sec:p6}
+
+L'objectif est d'étudier les parcours de commande, la connectivité du réseau et les concentrations inhabituelles d'activité. Le traitement GraphFrames est dans \texttt{src/partie6\_graphframes.py}, le traitement GraphX dans \texttt{src/partie6\_graphx.scala}.
+
+\subsection{Données et contrôles préalables}
+
+Nous partons de la couche Silver \texttt{silver/orders\_history}, issue de la Partie 3 : nettoyée, dédoublonnée et reproductible. Nous n'utilisons pas la couche Silver du streaming (\texttt{silver/orders\_clean}) : avant une correction du générateur, deux lancements successifs du producteur réutilisaient les mêmes numéros de commande, et un même sommet \og commande \fg{} aurait regroupé deux commandes différentes.
+
+Les événements sont d'abord regroupés en une ligne par commande. Le statut final suit l'ordre du cycle de vie (\texttt{DELIVERED} et \texttt{CANCELLED} avant \texttt{PICKED\_UP}, puis \texttt{CREATED}) plutôt que le dernier \texttt{event\_time}, car un événement en retard porte une date antérieure.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{7.4cm} r Y}
+\toprule
+\textbf{Contrôle} & \textbf{Résultat} & \textbf{Lecture} \\
+\midrule
+Événements lus & 49\,053 & \\
+Clé manquante (commande, client, restaurant, ville, statut) & 0 & \\
+\texttt{courier\_id} manquant & 17\,465 & Normal : le livreur n'est connu qu'à la récupération \\
+Doublons (même commande, statut et \texttt{event\_time}) & 0 & \\
+Commandes & 16\,631 & \\
+Commandes rattachées à plusieurs clients, restaurants ou livreurs & 0 & Chaque commande donne des arêtes univoques \\
+Commandes sans livreur & 836 & 834 annulées avant récupération, 2 encore créées \\
+\bottomrule
+\end{tabularx}
+\caption[Contrôles avant la construction du graphe]{Contrôles des clés manquantes et du dédoublonnage avant la construction du graphe.}
+\end{table}
+
+\subsection{Modèle du graphe}
+
+Chaque sommet reçoit un identifiant préfixé par son type (\texttt{customer:C-08812}, \texttt{order:ORD-0000123}, \texttt{restaurant:R-045}, \texttt{courier:L-CAS-07}), ce qui évite toute collision entre les quatre catégories. Les arêtes portent la ville, le statut final et l'horodatage de création de la commande.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  v/.style={draw, rounded corners, align=center, minimum width=2.4cm, minimum height=0.9cm, font=\small},
+  arrow/.style={-{Stealth}, thick},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1.5pt}
+]
+  \node[v, fill=blue!10] (c) at (0,0) {Client\\\scriptsize 11\,343 sommets};
+  \node[v, fill=gray!15] (o) at (5.2,0) {Commande\\\scriptsize 16\,631 sommets};
+  \node[v, fill=red!10] (r) at (11,1.1) {Restaurant\\\scriptsize 200 sommets};
+  \node[v, fill=green!12] (l) at (11,-1.1) {Livreur\\\scriptsize 90 sommets};
+  \draw[arrow] (c) -- node[lab, above=2pt] {\texttt{PLACED} (16\,631)} (o);
+  \draw[arrow] (o.east) -- node[lab, above=3pt] {\texttt{FROM\_RESTAURANT} (16\,631)} (r.west);
+  \draw[arrow] (o.east) -- node[lab, below=3pt] {\texttt{HANDLED\_BY} (15\,795)} (l.west);
+\end{tikzpicture}
+\caption[Modèle sommets et arêtes]{Modèle du graphe : 28\,264 sommets et 49\,057 arêtes orientées. Les 200 restaurants du référentiel ont tous au moins une commande.}
+\end{figure}
+
+Avant toute analyse, nous vérifions qu'aucun identifiant de sommet n'est en double, qu'aucune arête n'est en double et que chaque extrémité d'arête existe comme sommet : les trois comptages valent 0. Sommets et arêtes sont exportés en Parquet, et les deux bibliothèques lisent ces mêmes fichiers.
+
+\subsection{GraphFrames (PySpark)}
+
+\begin{lstlisting}[language=Python]
+graph = GraphFrame(vertices, edges)                    # colonnes id / src, dst
+degrees = graph.degrees.join(graph.inDegrees, "id", "left").join(graph.outDegrees, "id", "left")
+paths = (graph.find("(c)-[p]->(o); (o)-[f]->(r)")       # client -> commande -> restaurant
+         .filter("p.relationship = 'PLACED' AND f.relationship = 'FROM_RESTAURANT'"))
+assignments = graph.find("(o)-[h]->(l)").filter("h.relationship = 'HANDLED_BY'")
+\end{lstlisting}
+
+Pour un restaurant ou un livreur, le degré entrant est le nombre de commandes qui lui sont reliées. Les restaurants les plus sollicités sont \texttt{R-056} (Marrakech, 614 commandes), \texttt{R-168} (Tanger, 445) et \texttt{R-008} (Tanger, 329) ; les livreurs, \texttt{L-MAR-10} (268), \texttt{L-MAR-04} (254) et \texttt{L-MAR-09} (253). Un client a en moyenne 1,47 commande, au plus 6.
+
+Les motifs donnent 16\,631 chemins client $\rightarrow$ commande $\rightarrow$ restaurant et 15\,795 affectations commande $\rightarrow$ livreur. Le motif à trois arêtes (client, commande, restaurant et livreur) donne le nombre de parcours de livraison complets par ville :
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l r r r r r r r}
+\toprule
+\textbf{Ville} & \textbf{Commandes} & \textbf{Clients} & \textbf{Restaurants} & \textbf{Livreurs} & \textbf{Parcours} & \textbf{Par livreur} & \textbf{Annulation} \\
+ & & & \textbf{actifs} & & \textbf{complets} & & \\
+\midrule
+Casablanca & 7\,583 & 5\,131 & 92 & 40 & 7\,202 & 180,1 & 7,68\,\% \\
+Marrakech & 3\,110 & 2\,175 & 37 & 15 & 2\,946 & 196,4 & 8,23\,\% \\
+Rabat & 3\,007 & 2\,153 & 36 & 20 & 2\,866 & 143,3 & 7,22\,\% \\
+Tanger & 2\,931 & 1\,884 & 35 & 15 & 2\,781 & 185,4 & 7,74\,\% \\
+\bottomrule
+\end{tabular}
+\caption[Lecture des motifs par ville]{Lecture des motifs par ville (source : \texttt{gold/graph\_analysis/motifs\_par\_ville}).}
+\label{tab:villes}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{p6_lecture_par_ville.png}
+\caption[Lecture des résultats par ville]{Commandes par statut final, charge par livreur et taux d'annulation par ville.}
+\end{figure}
+
+Rabat ressort comme la ville la moins chargée par livreur (143 commandes pour 20 livreurs), Marrakech comme la plus chargée (196 pour 15). C'est le type de déséquilibre que la direction cherche à repérer pour réaffecter les livreurs.
+
+\textbf{Concentrations à vérifier.} Pour chaque paire client-restaurant, nous comparons le nombre observé de commandes $k$ à l'attendu $\lambda$ = (commandes du client) $\times$ (part du restaurant dans sa ville), avec l'écart $z = (k-\lambda)/\sqrt{\lambda}$. Sur 16\,399 paires, 16\,176 n'ont qu'une commande, 215 en ont 2, 7 en ont 3 et une en a 4. Sept paires dépassent le seuil ($k \geq 3$ et $z \geq 3$), par exemple \texttt{C-17641} et \texttt{R-027} (Tanger) : 3 commandes pour un attendu de 0,09. Le même test, appliqué aux annulations après récupération par livreur (loi binomiale par rapport au taux de sa ville), ne signale aucun livreur.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{p6_motif_livreur.png}
+\caption[Motif autour d'un livreur]{Motif autour du livreur \texttt{L-TAN-02} (Tanger) : dix commandes avec leurs clients et leurs restaurants. \texttt{R-168} et \texttt{R-163} reviennent plusieurs fois.}
+\end{figure}
+
+\subsection{GraphX (Scala)}
+
+GraphX exige des identifiants de sommets numériques (\texttt{VertexId}, un \texttt{Long}). Nous les obtenons avec \texttt{zipWithIndex}, qui garantit l'unicité ; un hachage du texte aurait pu faire tomber deux identifiants sur le même entier. Les 28\,264 identifiants texte donnent bien 28\,264 entiers distincts.
+
+\begin{lstlisting}[language=ScalaSpark]
+val ids = vertices.select("id").distinct().rdd.map(_.getString(0)).zipWithIndex().toDF("id", "vid")
+val vertexRdd = vertices.join(ids, "id").select("vid", "id", "type", "city").rdd
+  .map(r => (r.getLong(0), (r.getString(1), r.getString(2), r.getString(3))))
+val graph = Graph(vertexRdd, edgeRdd(edges)).cache()      // edgeRdd : src, dst -> Edge(srcId, dstId, relation)
+val components = graph.connectedComponents().vertices
+val ranks = graph.pageRank(0.001).vertices
+\end{lstlisting}
+
+\textbf{Composantes connexes.} Le graphe compte exactement quatre composantes, une par ville, de 12\,846 sommets (Casablanca) à 4\,865 (Tanger). Aucune arête ne relie deux villes, car chaque client, restaurant et livreur appartient à une seule ville dans nos données.
+
+\textbf{PageRank.} Les arêtes pointent vers les restaurants et les livreurs, qui concentrent donc le score : \texttt{R-056} (206,2), \texttt{R-168} (145,5) et \texttt{R-008} (107,2) arrivent en tête, puis les livreurs \texttt{L-MAR-10}, \texttt{L-MAR-04} et \texttt{L-MAR-09}. Le classement rejoint celui des degrés entrants. Les scores de GraphX ne sont pas normalisés : leur somme vaut le nombre de sommets.
+
+\subsection{Comparaison de GraphX et GraphFrames}
+
+Sur un sous-ensemble identique, les arêtes de Tanger (4\,865 sommets, 8\,643 arêtes), puis sur le graphe complet, les degrés des deux bibliothèques sont joints sommet par sommet : \textbf{aucun sommet n'est présent d'un seul côté et aucun degré ne diffère}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{l r r}
+\toprule
+\textbf{Mesure} & \textbf{GraphFrames} & \textbf{GraphX} \\
+\midrule
+Degrés, graphe complet (médiane de 3) & 0,31 s & 0,26 s \\
+Degrés, sous-ensemble Tanger (médiane de 3) & 0,18 s & 0,50 s \\
+Motif client $\rightarrow$ commande $\rightarrow$ restaurant & 0,42 s & --- \\
+\texttt{connectedComponents} (une exécution) & --- & 9,86 s \\
+\texttt{pageRank}, tolérance 0,001 (une exécution) & --- & 5,21 s \\
+\bottomrule
+\end{tabular}
+\caption[Temps de GraphFrames et GraphX]{Temps mesurés sur le cluster (2 Workers, 4 cœurs), données en cache.}
+\label{tab:temps}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{l Y Y}
+\toprule
+ & \textbf{GraphFrames} & \textbf{GraphX} \\
+\midrule
+Langages & Python, Scala, Java & Scala uniquement \\
+Modèle & DataFrames : sommets (\texttt{id}) et arêtes (\texttt{src}, \texttt{dst}) & RDD : \texttt{VertexRDD} et \texttt{EdgeRDD} typés \\
+Identifiants & Texte quelconque & \texttt{Long} obligatoire, conversion à prévoir \\
+Requêtes & Motifs déclaratifs (\texttt{find}), filtres SQL, optimisés par Catalyst & Pas de motifs ; algorithmes et \texttt{Pregel} \\
+Algorithmes & Degrés, PageRank, composantes\dots{} souvent réimplémentés au-dessus de GraphX & Implémentations natives (\texttt{connectedComponents}, \texttt{pageRank}) \\
+\bottomrule
+\end{tabularx}
+\caption[Différences de programmation]{Différences de programmation entre les deux bibliothèques.}
+\end{table}
+
+Les degrés prennent moins d'une seconde dans les deux cas : sur un graphe de cette taille, les coûts fixes dominent et l'écart n'est pas significatif. Les algorithmes itératifs sont nettement plus longs, car ils enchaînent des dizaines de passes.
+
+\subsection{Stockage et limites d'interprétation}
+
+Tous les résultats sont exportés en Parquet sous \texttt{lake/gold/graph\_analysis/} : sommets, arêtes, degrés des deux bibliothèques, classements, motifs par ville, concentrations, composantes, PageRank et temps.
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item \textbf{La centralité n'est pas une preuve.} Un degré ou un PageRank élevé signale un sommet structurant, pas une fraude ni un retard. Ici, la popularité de \texttt{R-056} vient de la loi de popularité volontairement inégale du générateur.
+  \item \textbf{Les paires signalées sont des pistes.} Avec plus de 16\,000 paires testées, quelques dépassements du seuil sont attendus par hasard, et l'approximation de $z$ est fragile quand $\lambda$ est très petit.
+  \item \textbf{Les données sont simulées.} Les quatre composantes reflètent une règle du générateur (clients, restaurants et livreurs propres à une ville), pas un comportement observé.
+  \item \textbf{Les temps sont indicatifs.} Ils proviennent d'un petit graphe, d'un cluster partagé, et d'une seule exécution pour les algorithmes itératifs.
+\end{itemize}
+
+\subsection{Versions et dépendances}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{l l Y}
+\toprule
+\textbf{Composant} & \textbf{Version} & \textbf{Rôle} \\
+\midrule
+Apache Spark & 3.5.3, Scala 2.12 & Moteur ; GraphX est inclus (\texttt{spark-graphx\_2.12}) \\
+GraphFrames & \texttt{0.8.4-spark3.5-s\_2.12} & Jar intégré à l'image Docker, issu de \texttt{repos.spark-packages.org} ; son module Python, contenu dans le jar, est ajouté au \texttt{PYTHONPATH} \\
+networkx, matplotlib & 3.1, 3.7.5 & Figures \\
+\bottomrule
+\end{tabularx}
+\caption[Versions et dépendances]{Versions et dépendances de la Partie 6.}
+\end{table}
+
+Les jars sont intégrés à l'image Docker du projet : aucun téléchargement n'a lieu au lancement. Sans cette image, GraphFrames s'ajoute au lancement de Spark avec :
+
+\begin{lstlisting}
+--packages graphframes:graphframes:0.8.4-spark3.5-s_2.12 --repositories https://repos.spark-packages.org
+\end{lstlisting}
+
+\end{document}

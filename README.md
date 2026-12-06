@@ -17,9 +17,10 @@ Les commandes de FastFood.ma, une plateforme fictive de livraison de repas à Ca
 9. [Partie 3 : Spark SQL et DataFrames](#partie-3--spark-sql-et-dataframes)
 10. [Partie 4 : Structured Streaming](#partie-4--structured-streaming)
 11. [Partie 5 : pipeline de production](#partie-5--pipeline-de-production)
-12. [Tests et vérifications](#tests-et-vérifications)
-13. [Dépannage](#dépannage)
-14. [Arrêter le projet](#arrêter-le-projet)
+12. [Partie 6 : GraphFrames et GraphX](#partie-6--graphframes-et-graphx)
+13. [Tests et vérifications](#tests-et-vérifications)
+14. [Dépannage](#dépannage)
+15. [Arrêter le projet](#arrêter-le-projet)
 
 ## Avancement
 
@@ -29,10 +30,11 @@ Les commandes de FastFood.ma, une plateforme fictive de livraison de repas à Ca
 | 2 | Batch avec les RDD | `src/partie2_rdd.py` | Rendu (Jalon 1) |
 | 3 | Spark SQL et DataFrames | `src/partie3_dataframes.py` | Rendu (Jalon 1) |
 | 4 | Structured Streaming depuis Kafka | `src/partie4_streaming.py` | Fonctionne |
-| 5 | Pipeline de production Spark–Kafka | `src/partie5_pipeline.py` | En cours de validation |
-| 6 | GraphFrames et GraphX | | À faire |
+| 5 | Pipeline de production Spark–Kafka | `src/partie5_pipeline.py` | Fonctionne |
+| 6 | GraphFrames et GraphX | `src/partie6_graphframes.py`, `src/partie6_graphx.scala` | Fonctionne |
 
 - Rapport du Jalon 1 : [`rapport/rapport_jalon1.pdf`](rapport/rapport_jalon1.pdf)
+- Rapport du Jalon 2, en cours (Partie 6 rédigée) : [`rapport/rapport_jalon2.pdf`](rapport/rapport_jalon2.pdf)
 - Captures et journaux d'exécution : [`captures/`](captures/)
 - Échéances : Jalon 1 le 29/11/2026, Jalon 2 (Parties 4 à 6 et soutenance) le 20/12/2026
 
@@ -53,7 +55,9 @@ Les commandes de FastFood.ma, une plateforme fictive de livraison de repas à Ca
 │   ├── partie2_rdd.py
 │   ├── partie3_dataframes.py
 │   ├── partie4_streaming.py
-│   └── partie5_pipeline.py
+│   ├── partie5_pipeline.py
+│   ├── partie6_graphframes.py  Graphe en PySpark (GraphFrames) et figures
+│   └── partie6_graphx.scala    Le même graphe en Scala (GraphX)
 ├── captures/                   Captures d'écran et journaux, par partie
 └── rapport/                    Rapports PDF et sources LaTeX
 ```
@@ -69,6 +73,8 @@ flowchart LR
     S --> A[Taux d'annulation<br/>fenêtre glissante]
     S --> L[Sessions des livreurs<br/>fenêtre de session]
     R[restaurants.json] -. jointure .-> S
+    H[Silver<br/>orders_history] --> GA[Gold<br/>graph_analysis<br/>GraphFrames et GraphX]
+    R -. sommets restaurant .-> GA
 ```
 
 Organisation du bucket `lake` dans MinIO :
@@ -80,6 +86,7 @@ Organisation du bucket `lake` dans MinIO :
 | `silver/orders_history/` | Parquet, par ville | Historique nettoyé et enrichi | Partie 3 |
 | `silver/orders_clean/` | Parquet, par ville et date | Flux dédoublonné et enrichi | Partie 5 |
 | `gold/kpi_city_10min/` | Delta Lake | Commandes, livraisons et CA par ville et par fenêtre de 10 minutes | Partie 5 |
+| `gold/graph_analysis/` | Parquet | Sommets, arêtes, degrés, classements, motifs, concentrations, composantes, PageRank, temps | Partie 6 |
 | `checkpoints/` | | Avancement de chaque requête de streaming | Parties 4 et 5 |
 
 ## Prérequis et versions
@@ -95,9 +102,11 @@ Organisation du bucket `lake` dans MinIO :
 | spark-sql-kafka | 3.5.3 | Avec kafka-clients 3.4.1 |
 | hadoop-aws | 3.3.4 | Avec aws-java-sdk-bundle 1.12.262 |
 | Delta Lake | 3.2.1 | delta-spark_2.12 |
-| GraphFrames | 0.8.4-spark3.5-s_2.12 | Pour la Partie 6 |
+| GraphFrames | 0.8.4-spark3.5-s_2.12 | Partie 6. Jar issu de `repos.spark-packages.org` ; son module Python, contenu dans le jar, est ajouté au `PYTHONPATH` |
+| GraphX | Inclus dans Spark 3.5.3 | `spark-graphx_2.12`, utilisé depuis `spark-shell` (Scala) |
+| networkx, matplotlib | 3.1, 3.7.5 | Figures de la Partie 6 |
 
-Les jars sont intégrés à l'image (`docker/spark/Dockerfile`) : aucun `--packages` n'est nécessaire.
+Les jars sont intégrés à l'image (`docker/spark/Dockerfile`) : aucun `--packages` n'est nécessaire. Sans cette image, GraphFrames s'ajoute avec `--packages graphframes:graphframes:0.8.4-spark3.5-s_2.12 --repositories https://repos.spark-packages.org`.
 
 ## Démarrage
 
@@ -214,6 +223,27 @@ docker compose exec jupyter python3 src/partie5_pipeline.py verification
 
 Les trois dernières requêtes lisent Silver plutôt que Kafka : Spark 3.5 n'accepte deux opérateurs à état enchaînés (dédoublonnage puis agrégation) qu'en mode `append`.
 
+## Partie 6 : GraphFrames et GraphX
+
+Pas besoin du producteur. Lancer GraphFrames d'abord : il construit et exporte le graphe que GraphX relit.
+
+```powershell
+# 1. Contrôles, sommets et arêtes, degrés, motifs, concentrations, exports et figures
+docker compose exec jupyter python3 src/partie6_graphframes.py
+
+# 2. Le même graphe en Scala : degrés, composantes connexes, PageRank, comparaison avec GraphFrames
+docker compose exec jupyter spark-shell --name FastFood-Partie6-GraphX -i src/partie6_graphx.scala
+```
+
+| Élément | Contenu |
+|---|---|
+| Source | `silver/orders_history` (Partie 3), sans numéro de commande réutilisé. `--silver` permet d'en choisir une autre |
+| Sommets | `customer:`, `order:`, `restaurant:`, `courier:` (préfixe par type) |
+| Arêtes | `PLACED` (client → commande), `FROM_RESTAURANT` (commande → restaurant), `HANDLED_BY` (commande → livreur), avec ville, statut final et horodatage |
+| Sorties | `gold/graph_analysis/` (Parquet), `captures/partie6/` (journaux et figures) |
+
+Résultat attendu : 28 264 sommets, 49 057 arêtes, 4 composantes connexes (une par ville), et **0 degré différent** entre GraphFrames et GraphX, sur Tanger comme sur le graphe complet.
+
 ## Tests et vérifications
 
 ### Le cluster et les services
@@ -267,6 +297,16 @@ docker compose run --rm --entrypoint mc minio-init cat local/lake/checkpoints/si
 3. À l'arrêt du pipeline, laisser le producteur tourner 2 minutes, puis noter le dernier fichier de `offsets/` et de `commits/` (voir ci-dessus).
 4. Relancer le pipeline. Dans son journal, le premier batch `silver_orders_clean` doit reprendre exactement les offsets notés : `offsets_fin={...}`.
 5. Lancer `src/partie5_pipeline.py verification` : `Doublons dans Silver` doit valoir 0. Les seuls événements absents doivent être ceux rejetés par le watermark, c'est-à-dire publiés avec plus de 10 minutes de retard.
+
+### Graphe (Partie 6)
+
+```powershell
+# Les exports du graphe
+docker compose run --rm --entrypoint mc minio-init ls local/lake/gold/graph_analysis/
+
+# Comparaison des degrés : la fin du journal GraphX doit indiquer "degres differents : 0"
+docker compose exec jupyter spark-shell --name FastFood-Partie6-GraphX -i src/partie6_graphx.scala
+```
 
 ### Repartir de zéro pour la Partie 5
 

@@ -1,0 +1,76 @@
+﻿=== 1. Lecture et identifiants numeriques ===
+Sommets : 28264  identifiants numeriques distincts : 28264
+Graphe GraphX : 28264 sommets, 49057 aretes
+=== 2. Degres ===
++----------+-------+-----------+---------+
+|      type|sommets|degre_moyen|degre_max|
++----------+-------+-----------+---------+
+|   courier|     90|      175.5|      268|
+|  customer|  11343|       1.47|        6|
+|     order|  16631|       2.95|        3|
+|restaurant|    200|      83.16|      614|
++----------+-------+-----------+---------+
+Restaurants et livreurs associes au plus de commandes (degre entrant) :
++----------+--------+----------+--------+
+|type      |label   |city      |inDegree|
++----------+--------+----------+--------+
+|restaurant|R-056   |Marrakech |614     |
+|restaurant|R-168   |Tanger    |445     |
+|restaurant|R-008   |Tanger    |329     |
+|restaurant|R-102   |Casablanca|316     |
+|restaurant|R-020   |Rabat     |305     |
+|courier   |L-MAR-10|Marrakech |268     |
++----------+--------+----------+--------+
+only showing top 6 rows
+=== 3. Composantes connexes ===
+[temps] connectedComponents                9.86 s
+Nombre de composantes connexes : 4
++---------+-------+---------+--------+-----------+----------+
+|component|sommets|commandes|livreurs|restaurants|villes    |
++---------+-------+---------+--------+-----------+----------+
+|0        |12846  |7583     |40      |92         |Casablanca|
+|37       |5337   |3110     |15      |37         |Marrakech |
+|8        |5216   |3007     |20      |36         |Rabat     |
+|6        |4865   |2931     |15      |35         |Tanger    |
++---------+-------+---------+--------+-----------+----------+
+=== 4. PageRank ===
+[temps] pageRank (tolerance 0.001)         5.21 s
+Sommets les plus centraux :
++--------+----------+----------+--------+
+|label   |type      |city      |pagerank|
++--------+----------+----------+--------+
+|R-056   |restaurant|Marrakech |206.18  |
+|R-168   |restaurant|Tanger    |145.464 |
+|R-008   |restaurant|Tanger    |107.163 |
+|R-020   |restaurant|Rabat     |103.347 |
+|R-102   |restaurant|Casablanca|101.365 |
+|R-029   |restaurant|Casablanca|87.409  |
+|L-MAR-10|courier   |Marrakech |85.53   |
+|R-198   |restaurant|Rabat     |82.449  |
+|L-MAR-04|courier   |Marrakech |82.261  |
+|L-MAR-09|courier   |Marrakech |80.336  |
++--------+----------+----------+--------+
+only showing top 10 rows
++----------+--------------+------------+
+|      type|pagerank_moyen|pagerank_max|
++----------+--------------+------------+
+|   courier|        55.764|       85.53|
+|restaurant|        27.978|      206.18|
+|     order|         0.741|       0.868|
+|  customer|         0.469|       0.469|
++----------+--------------+------------+
+=== 5. Comparaison avec GraphFrames ===
+Tanger           GraphFrames   4865 sommets | GraphX   4865 sommets | d'un seul cote : 0 | degres differents : 0
+graphe complet   GraphFrames  28264 sommets | GraphX  28264 sommets | d'un seul cote : 0 | degres differents : 0
+=== 6. Temps ===
+[temps] degres_graphe_complet              0.26 s (mediane de 3)
+[temps] degres_tanger                      0.50 s (mediane de 3)
++--------------------------------+-------------+--------+
+|mesure                          |graphframes_s|graphx_s|
++--------------------------------+-------------+--------+
+|connectedComponents             |NULL         |9.86    |
+|degres_graphe_complet           |0.31         |0.26    |
+|degres_tanger                   |0.18         |0.5     |
+|motif_client_commande_restaurant|0.42         |NULL    |
+|pageRank (tolerance 0.001)      |NULL         |5.21    |
++--------------------------------+-------------+--------+

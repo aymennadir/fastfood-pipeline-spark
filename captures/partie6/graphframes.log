@@ -1,0 +1,122 @@
+﻿Source : s3a://lake/silver/orders_history
+=== 1. Controle des donnees ===
+Evenements dans Silver : 49,053
+  order_id       manquant : 0
+  customer_id    manquant : 0
+  restaurant_id  manquant : 0
+  city           manquant : 0
+  status         manquant : 0
+  courier_id     manquant : 17,465
+Doublons (meme commande, statut et event_time) : 0
+Commandes : 16,631
+Commandes avec plusieurs clients, restaurants ou livreurs : 0
+Commandes sans livreur, par statut final (normal avant la recuperation) :
++------------+-----+
+|final_status|count|
++------------+-----+
+|CANCELLED   |834  |
+|CREATED     |2    |
++------------+-----+
+=== 2. Sommets et aretes ===
++----------+-----+
+|      type|count|
++----------+-----+
+|   courier|   90|
+|  customer|11343|
+|     order|16631|
+|restaurant|  200|
++----------+-----+
++---------------+-----+
+|   relationship|count|
++---------------+-----+
+|FROM_RESTAURANT|16631|
+|     HANDLED_BY|15795|
+|         PLACED|16631|
++---------------+-----+
+Identifiants de sommets en double : 0
+Aretes en double : 0
+Extremites d'arete sans sommet : 0
+Restaurants du referentiel sans aucune commande : 0
+=== 3. Degres ===
++----------+-------+-----------+---------+-------------+-------------+
+|      type|sommets|degre_moyen|degre_max|entrant_moyen|sortant_moyen|
++----------+-------+-----------+---------+-------------+-------------+
+|   courier|     90|      175.5|      268|        175.5|          0.0|
+|  customer|  11343|       1.47|        6|          0.0|         1.47|
+|     order|  16631|       2.95|        3|          1.0|         1.95|
+|restaurant|    200|      83.16|      614|        83.16|          0.0|
++----------+-------+-----------+---------+-------------+-------------+
+Restaurants associes au plus de commandes (degre entrant) :
++-----+--------------------+----------+---------+----+
+|label|name                |city      |commandes|rang|
++-----+--------------------+----------+---------+----+
+|R-056|Express Sushi 056   |Marrakech |614      |1   |
+|R-168|Le Petit Salades 168|Tanger    |445      |2   |
+|R-008|Le Coin Salades 008 |Tanger    |329      |3   |
+|R-102|Medina Tacos 102    |Casablanca|316      |4   |
+|R-020|Express Douceurs 020|Rabat     |305      |5   |
++-----+--------------------+----------+---------+----+
+only showing top 5 rows
+Livreurs associes au plus de commandes (degre entrant) :
++--------+----------+---------+----+
+|label   |city      |commandes|rang|
++--------+----------+---------+----+
+|L-MAR-10|Marrakech |268      |1   |
+|L-MAR-04|Marrakech |254      |2   |
+|L-MAR-09|Marrakech |253      |3   |
+|L-CAS-17|Casablanca|251      |4   |
+|L-CAS-18|Casablanca|246      |5   |
++--------+----------+---------+----+
+only showing top 5 rows
+=== 4. Motifs ===
+Motifs client -> commande -> restaurant : 16,631
+Motifs commande -> livreur              : 15,795
+Lecture par ville :
++----------+---------+-------+------------------+-------+--------+--------+-----------------+---------------------+--------------------+-------------------+
+|city      |commandes|clients|restaurants_actifs|livrees|annulees|livreurs|parcours_complets|commandes_par_livreur|commandes_par_client|taux_annulation_pct|
++----------+---------+-------+------------------+-------+--------+--------+-----------------+---------------------+--------------------+-------------------+
+|Casablanca|7583     |5131   |92                |7000   |582     |40      |7202             |180.1                |1.48                |7.68               |
+|Marrakech |3110     |2175   |37                |2853   |256     |15      |2946             |196.4                |1.43                |8.23               |
+|Rabat     |3007     |2153   |36                |2789   |217     |20      |2866             |143.3                |1.4                 |7.22               |
+|Tanger    |2931     |1884   |35                |2703   |227     |15      |2781             |185.4                |1.56                |7.74               |
++----------+---------+-------+------------------+-------+--------+--------+-----------------+---------------------+--------------------+-------------------+
+Paires client-restaurant : nombre de commandes par paire
++---+-----+
+|  k|count|
++---+-----+
+|  1|16176|
+|  2|  215|
+|  3|    7|
+|  4|    1|
++---+-----+
+Paires a verifier (k >= 3 et z >= 3) : 7
++-----------+-------------+--------------------+---------+---+-------+----+
+|customer_id|restaurant_id|restaurant_name     |city     |k  |attendu|z   |
++-----------+-------------+--------------------+---------+---+-------+----+
+|C-17641    |R-027        |Medina Tacos 027    |Tanger   |3  |0.092  |9.58|
+|C-14254    |R-086        |Chez Douceurs 086   |Marrakech|3  |0.094  |9.5 |
+|C-11070    |R-020        |Express Douceurs 020|Rabat    |4  |0.507  |4.9 |
+|C-19934    |R-168        |Le Petit Salades 168|Tanger   |3  |0.455  |3.77|
+|C-13985    |R-056        |Express Sushi 056   |Marrakech|3  |0.592  |3.13|
+|C-15936    |R-056        |Express Sushi 056   |Marrakech|3  |0.592  |3.13|
+|C-18868    |R-168        |Le Petit Salades 168|Tanger   |3  |0.607  |3.07|
++-----------+-------------+--------------------+---------+---+-------+----+
+Livreurs a verifier (annulations, z >= 3) : 0
++----------+----------+---------+--------+----------+----+----------+
+|city      |courier_id|commandes|annulees|taux_ville|z   |a_verifier|
++----------+----------+---------+--------+----------+----+----------+
+|Casablanca|L-CAS-08  |189      |10      |2.79      |2.09|false     |
+|Marrakech |L-MAR-06  |241      |13      |3.16      |1.99|false     |
+|Rabat     |L-RAB-01  |180      |9       |2.69      |1.92|false     |
+|Rabat     |L-RAB-07  |136      |7       |2.69      |1.77|false     |
+|Rabat     |L-RAB-18  |143      |7       |2.69      |1.63|false     |
++----------+----------+---------+--------+----------+----+----------+
+only showing top 5 rows
+=== Sous-ensemble Tanger (pour la comparaison avec GraphX) ===
+Sommets : 4,865  aretes : 8,643
+=== Temps GraphFrames (mediane de 3) ===
+degres_graphe_complet              0.31 s
+degres_tanger                      0.18 s
+motif_client_commande_restaurant   0.42 s
+=== 5. Figures ===
+Figures ecrites dans /workspace/captures/partie6 (livreur represente : courier:L-TAN-02)
