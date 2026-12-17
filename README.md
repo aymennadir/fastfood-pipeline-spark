@@ -37,7 +37,7 @@ Les commandes de FastFood.ma, une plateforme fictive de livraison de repas à Ca
 - Rapport du Jalon 2 (Parties 4 à 6) : [`rapport/rapport_jalon2.pdf`](rapport/rapport_jalon2.pdf)
 - Présentation de la soutenance : [`rapport/presentation.pdf`](rapport/presentation.pdf)
 - Captures et journaux d'exécution : [`captures/`](captures/)
-- Échéances : Jalon 1 le 29/11/2026, Jalon 2 (Parties 4 à 6 et soutenance) le 20/12/2026
+- Échéances : Jalon 1 le 29/11/2026 ; rapport, présentation et livrables du Jalon 2 le 18/12/2026 ; soutenance la semaine suivante
 
 ## Contenu du dépôt
 
