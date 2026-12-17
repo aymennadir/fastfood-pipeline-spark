@@ -34,7 +34,8 @@ Les commandes de FastFood.ma, une plateforme fictive de livraison de repas à Ca
 | 6 | GraphFrames et GraphX | `src/partie6_graphframes.py`, `src/partie6_graphx.scala` | Fonctionne |
 
 - Rapport du Jalon 1 : [`rapport/rapport_jalon1.pdf`](rapport/rapport_jalon1.pdf)
-- Rapport du Jalon 2, en cours (Partie 6 rédigée) : [`rapport/rapport_jalon2.pdf`](rapport/rapport_jalon2.pdf)
+- Rapport du Jalon 2 (Parties 4 à 6) : [`rapport/rapport_jalon2.pdf`](rapport/rapport_jalon2.pdf)
+- Présentation de la soutenance : [`rapport/presentation.pdf`](rapport/presentation.pdf)
 - Captures et journaux d'exécution : [`captures/`](captures/)
 - Échéances : Jalon 1 le 29/11/2026, Jalon 2 (Parties 4 à 6 et soutenance) le 20/12/2026
 

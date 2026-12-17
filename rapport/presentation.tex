@@ -1,0 +1,458 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\frenchsetup{AutoSpacePunctuation=false}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,babel}
+
+\graphicspath{{./}{../captures/partie6/}{../captures/}}
+
+% Couleurs EMSI
+\definecolor{emsi}{RGB}{0,150,57}
+\definecolor{emsidark}{RGB}{0,95,40}
+\usetheme{default}
+\setbeamercolor{frametitle}{fg=white, bg=emsi}
+\setbeamercolor{title}{fg=emsidark}
+\setbeamercolor{structure}{fg=emsi}
+\setbeamercolor{item}{fg=emsi}
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth, ht=2.6ex, dp=1.2ex, leftskip=0.8em]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}}
+\setbeamertemplate{footline}{%
+  \hfill\scriptsize\color{gray} EMSI --- 5IASD G3 \quad \insertframenumber/\inserttotalframenumber\hspace*{1em}\vspace{0.6em}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\chiffre}[2]{\begin{tabular}{c}{\Large\bfseries\color{emsi}#1}\\[-1pt]{\scriptsize #2}\end{tabular}}
+
+\title{Pipeline temps réel avec Spark et Kafka}
+\subtitle{Analyse des commandes FastFood.ma}
+\author{Aymen NADIR \quad Mohammed LEMINE}
+\institute{EMSI --- 5IASD, Groupe 3 \\ Écosystème Big Data 2}
+\date{Année universitaire 2026--2027}
+
+\begin{document}
+
+% ---------------------------------------------------------------- 1
+\begin{frame}[plain]
+  \centering
+  \IfFileExists{logo_emsi.png}{\includegraphics[width=0.42\textwidth]{logo_emsi.png}\\[1.2em]}{%
+    {\large\bfseries\color{emsi} ÉCOLE MAROCAINE DES SCIENCES DE L'INGÉNIEUR}\\[1.6em]}
+  {\color{emsi}\rule{0.8\textwidth}{1pt}}\\[0.8em]
+  {\LARGE\bfseries\color{emsidark} Pipeline temps réel avec Spark et Kafka}\\[0.4em]
+  {\large Analyse des commandes FastFood.ma}\\[0.6em]
+  {\color{emsi}\rule{0.8\textwidth}{1pt}}\\[1.6em]
+  Aymen NADIR \quad --- \quad Mohammed LEMINE\\[0.3em]
+  {\small 5IASD, Groupe 3 \quad · \quad Module Écosystème Big Data 2 \quad · \quad 2026--2027}
+\end{frame}
+
+% ---------------------------------------------------------------- 2
+\begin{frame}{Le besoin}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \textbf{FastFood.ma}, plateforme de livraison à Casablanca, Rabat, Marrakech et Tanger.
+      \vspace{0.6em}
+
+      La direction veut suivre \textbf{en continu}, par ville :
+      \begin{itemize}
+        \item le volume de commandes et le chiffre d'affaires ;
+        \item les annulations et la charge des livreurs ;
+      \end{itemize}
+      pour \textbf{réaffecter les livreurs} vers les zones en tension.
+      \vspace{0.6em}
+
+      \textbf{La difficulté} : des données imparfaites.
+      \begin{itemize}
+        \item environ 5\,\% d'événements en retard (jusqu'à 15 min) ;
+        \item environ 2\,\% de doublons ;
+        \item des arrêts du traitement à absorber.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \small
+      \textbf{Un événement par changement d'état}
+      \vspace{0.3em}
+
+      \texttt{CREATED} $\rightarrow$ \texttt{PICKED\_UP}\\
+      \hspace*{1.5em}$\rightarrow$ \texttt{DELIVERED} ou \texttt{CANCELLED}
+      \vspace{0.8em}
+
+      \begin{tabular}{l >{\raggedright\arraybackslash}p{3.6cm}}
+        \toprule
+        Jalon 1 & Batch : RDD, Spark SQL \\
+        Jalon 2 & Streaming, production, graphes \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 3
+\begin{frame}{Architecture}
+  \centering
+  \begin{tikzpicture}[
+    box/.style={draw, rounded corners, align=center, minimum height=1.05cm, font=\small, inner sep=4pt},
+    layer/.style={box, minimum width=2.5cm},
+    arrow/.style={-{Stealth}, thick}
+  ]
+    \node[box] (p) at (0,0) {\texttt{producer.py}\\20 év./s};
+    \node[box, fill=gray!10] (k) at (2.9,0) {Kafka 3.8\\(KRaft)\\topic \texttt{orders}};
+    \node[box, fill=blue!8] (s) at (6.1,0) {Spark 3.5.3\\1 Master\\2 Workers};
+    \node[layer, fill=orange!15] (b) at (9.9,1.5) {\textbf{Bronze}\\JSON brut};
+    \node[layer, fill=gray!15] (si) at (9.9,0) {\textbf{Silver}\\Parquet nettoyé};
+    \node[layer, fill=yellow!25] (g) at (9.9,-1.5) {\textbf{Gold}\\Delta Lake, graphes};
+    \node[font=\scriptsize, align=center] at (9.9,-2.55) {MinIO (compatible S3), bucket \texttt{lake}};
+    \draw[arrow] (p) -- (k);
+    \draw[arrow] (k) -- (s);
+    \draw[arrow] (s.east) -- (b.west);
+    \draw[arrow] (s.east) -- (si.west);
+    \draw[arrow] (s.east) -- (g.west);
+    \node[box, font=\scriptsize] (j) at (6.1,-1.85) {Jupyter (Driver)};
+    \draw[arrow] (j) -- (s);
+  \end{tikzpicture}
+  \vspace{0.4em}
+
+  \small Tout est décrit dans un \texttt{docker-compose.yml}. Une seule image Spark sert au Master, aux Workers et à Jupyter, avec Kafka, S3A, Delta Lake et GraphFrames intégrés.
+\end{frame}
+
+% ---------------------------------------------------------------- 4
+\begin{frame}{Jalon 1 en bref : batch avec les RDD et Spark SQL}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \textbf{CA par ville (50\,000 événements)}
+      \vspace{0.2em}
+
+      \begin{tabular}{l r}
+        \toprule
+        Casablanca & 1\,450\,722,80 MAD \\
+        Marrakech & 598\,498,78 MAD \\
+        Rabat & 587\,968,00 MAD \\
+        Tanger & 555\,868,55 MAD \\
+        \bottomrule
+      \end{tabular}
+      \vspace{0.5em}
+
+      RDD, DataFrame et SQL : \textbf{résultats identiques}.\\
+      Sans dédoublonnage, le CA est \textbf{surestimé de 1,92\,\%}.
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \small
+      \textbf{Ce que montre Catalyst}
+      \begin{itemize}
+        \item Filtre descendu jusqu'au lecteur JSON
+        \item \texttt{BroadcastHashJoin} des 200 restaurants
+        \item UDF Python : \texttt{BatchEvalPython}, plus lent que \texttt{when}
+      \end{itemize}
+      \vspace{0.4em}
+      \textbf{Sur 1 million d'événements}
+      \begin{itemize}
+        \item DataFrame : \textbf{1,7 à 2,6$\times$} plus rapide que RDD
+        \item \texttt{when} : \textbf{1,7$\times$} plus rapide que l'UDF
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 5
+\begin{frame}{Structured Streaming : la table infinie}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      Le flux est une \textbf{table qui s'allonge sans fin}. On écrit la requête comme en batch ; chaque micro-batch traite les nouvelles lignes.
+      \vspace{0.5em}
+
+      \begin{tabular}{l l}
+        \toprule
+        \textbf{Mode} & \textbf{Le sink reçoit} \\
+        \midrule
+        \texttt{append} & les nouvelles lignes définitives \\
+        \texttt{update} & les lignes modifiées \\
+        \texttt{complete} & toute la table \\
+        \bottomrule
+      \end{tabular}
+      \vspace{0.5em}
+
+      \textbf{Micro-batch} plutôt que continu : seul le micro-batch permet agrégations, fenêtres et \emph{exactly-once}.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \small
+      \textbf{Couche Bronze} : le message Kafka brut, avec partition et offset.
+      \vspace{0.3em}
+
+      {\scriptsize
+      \begin{tabular}{l r}
+        \toprule
+        Micro-batch & Lignes \\
+        \midrule
+        0 (démarrage) & 6 \\
+        1 (rattrapage) & 287 \\
+        2, 3, 4\dots & $\approx$ 200 toutes les 10 s \\
+        \bottomrule
+      \end{tabular}}
+      \vspace{0.5em}
+
+      Un doublon réel visible à l'écran : \texttt{ORD-0000526} aux offsets 202 et 203.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 6
+\begin{frame}{Watermark : un événement en retard de 15 minutes}
+  \centering
+  \begin{tikzpicture}[x=0.56cm, y=1cm, font=\small]
+    \foreach \s/\e/\l in {0/5/18:35--18:40, 5/10/18:40--18:45, 10/15/18:45--18:50, 15/20/18:50--18:55} {
+      \draw[fill=gray!8] (\s,0) rectangle (\e,0.7);
+      \node[font=\scriptsize] at ({(\s+\e)/2},0.35) {\l};
+    }
+    \draw[fill=red!15] (0,0) rectangle (5,0.7);
+    \node[font=\scriptsize] at (2.5,0.35) {18:35--18:40};
+    \draw[-{Stealth}] (0,-0.25) -- (20.6,-0.25) node[right, font=\scriptsize] {event\_time};
+    \draw[very thick, orange] (8.48,-0.6) -- (8.48,1.6);
+    \node[font=\scriptsize, fill=gray!8, inner sep=1pt] at (7.5,0.35) {18:40--18:45};
+    \node[orange, align=center, font=\scriptsize] at (8.48,1.95) {watermark\\18:43:29};
+    \draw[thick, dashed] (18.65,-0.6) -- (18.65,1.6);
+    \node[align=center, font=\scriptsize] at (18.65,1.95) {max event\_time\\18:53:39};
+    \draw[{Stealth}-{Stealth}] (8.48,1.25) -- node[above, font=\scriptsize] {10 minutes} (18.65,1.25);
+    \node[red, font=\bfseries] at (3.8,-0.6) {$\times$};
+    \node[red, align=center, font=\scriptsize] at (3.8,-1.15) {ORD-LATE-15MIN\\18:38:48 : rejeté};
+    \node[green!50!black, font=\bfseries] at (13.8,-0.6) {$\checkmark$};
+    \node[green!50!black, align=center, font=\scriptsize] at (13.8,-1.15) {ORD-LATE-05MIN\\18:48:48 : compté};
+  \end{tikzpicture}
+  \vspace{0.5em}
+
+  \small
+  \begin{itemize}
+    \item watermark = plus grand \texttt{event\_time} vu $-$ 10 minutes ; une fenêtre qui finit avant lui est \textbf{fermée}.
+    \item Le batch 6 rejette exactement une ligne : l'événement en retard de 15 minutes.
+    \item En mode \texttt{complete}, le watermark n'a aucun effet : Spark garde toute la table.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- 7
+\begin{frame}{Pipeline de production : quatre requêtes}
+  \centering
+  \begin{tikzpicture}[
+    box/.style={draw, rounded corners, align=center, minimum height=1cm, font=\small, inner sep=4pt},
+    arrow/.style={-{Stealth}, thick}
+  ]
+    \node[box] (k) at (0,0) {Kafka};
+    \node[box, fill=gray!12] (s) at (4,0) {\textbf{Silver}\\watermark 10 min\\dédoublonnage\\+ restaurants};
+    \node[box, fill=yellow!25] (g) at (9.6,1.5) {\textbf{Gold} (Delta, \texttt{MERGE})\\fenêtre fixe de 10 min};
+    \node[box] (a) at (9.6,0) {Taux d'annulation\\fenêtre glissante 10 / 5 min};
+    \node[box] (l) at (9.6,-1.5) {Sessions des livreurs\\5 min d'inactivité};
+    \draw[arrow] (k) -- (s);
+    \draw[arrow] (s.east) -- (g.west);
+    \draw[arrow] (s.east) -- (a.west);
+    \draw[arrow] (s.east) -- (l.west);
+  \end{tikzpicture}
+  \vspace{0.5em}
+
+  \small
+  \begin{itemize}
+    \item \texttt{dropDuplicatesWithinWatermark(["order\_id", "status"])} : l'état du dédoublonnage reste \textbf{borné}.
+    \item Les requêtes en aval lisent \textbf{Silver comme un flux} : Spark 3.5 n'enchaîne deux opérateurs à état qu'en \texttt{append}.
+    \item Chaque requête a son propre checkpoint dans \texttt{lake/checkpoints/}.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- 8
+\begin{frame}{Couche Gold en Delta Lake}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \small
+      \textbf{Fenêtre fixe 10:20--10:30 (02/12)}
+      \vspace{0.2em}
+
+      {\scriptsize
+      \begin{tabular}{l r r r}
+        \toprule
+        Ville & Commandes & Livraisons & CA (MAD) \\
+        \midrule
+        Casablanca & 1\,549 & 1\,428 & 288\,309,65 \\
+        Marrakech & 612 & 576 & 114\,153,86 \\
+        Rabat & 620 & 540 & 106\,962,91 \\
+        Tanger & 541 & 505 & 101\,566,18 \\
+        \bottomrule
+      \end{tabular}}
+      \vspace{0.6em}
+
+      \texttt{MERGE} à chaque micro-batch : la ligne (fenêtre, ville) est \textbf{remplacée} par ses totaux complets. Rejouer un batch donne le même résultat : le \texttt{MERGE} est \textbf{idempotent}.
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \small
+      \textbf{\texttt{DESCRIBE HISTORY}}
+      \vspace{0.2em}
+
+      {\scriptsize\ttfamily
+      \begin{tabular}{l l l}
+        version & heure & opération \\
+        86 & 10:29:07 & MERGE \\
+        85 & 10:28:47 & MERGE \\
+        84 & 10:28:28 & MERGE \\
+        \dots & & \\
+      \end{tabular}}
+      \vspace{0.6em}
+
+      \textbf{Fenêtre glissante} : taux d'annulation, par exemple 9,8\,\% à Rabat contre 7,0\,\% à Marrakech.\\[0.3em]
+      \textbf{Sessions} : jusqu'à 17,6 min de travail continu (\texttt{L-TAN-14}).
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 9
+\begin{frame}{Exactly-once : reprise après un arrêt brutal}
+  \centering
+  \begin{tikzpicture}[
+    box/.style={draw, rounded corners, align=center, minimum height=0.9cm, font=\small, inner sep=4pt},
+    arrow/.style={-{Stealth}, thick}
+  ]
+    \node[box, fill=blue!8] (o) at (0,0) {1. \texttt{offsets/14}\\plage à lire};
+    \node[box] (t) at (4,0) {2. lire Kafka\\et traiter};
+    \node[box, fill=green!10] (c) at (8,0) {3. \texttt{commits/14}\\batch validé};
+    \draw[arrow] (o) -- (t);
+    \draw[arrow] (t) -- (c);
+    \node[red, font=\bfseries\Large] at (6,0.7) {$\times$};
+    \node[red, font=\scriptsize] at (6,1.2) {veille du PC, puis extinction};
+  \end{tikzpicture}
+  \vspace{0.5em}
+
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{itemize}
+        \item Batch 14 planifié, jamais validé.
+        \item Au redémarrage : \textbf{rejoué sur la même plage} (104 lignes), puis 6\,856 messages rattrapés.
+        \item Source rejouable + checkpoint + sinks idempotents ou transactionnels.
+        \item \texttt{kafka-consumer-groups} : aucun groupe, Spark garde ses offsets.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \scriptsize
+      \begin{tabular}{l r}
+        \toprule
+        \textbf{Vérification Kafka / Silver} & \\
+        \midrule
+        Messages traités & 51\,904 \\
+        Lignes dans Silver & 50\,209 \\
+        \textbf{Doublons} & \textbf{0} \\
+        \textbf{Lignes inventées} & \textbf{0} \\
+        Rejets du watermark & 666 \\
+        Numéros réutilisés (corrigé) & 2 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 10
+\begin{frame}{Analyse de graphes : le modèle}
+  \begin{columns}[c]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        v/.style={draw, rounded corners, align=center, minimum width=1.9cm, minimum height=0.8cm, font=\scriptsize},
+        arrow/.style={-{Stealth}, thick},
+        lab/.style={font=\tiny, fill=white, inner sep=1pt}
+      ]
+        \node[v, fill=blue!10] (c) at (0,2.2) {Client\\11\,343};
+        \node[v, fill=gray!15] (o) at (0,0.6) {Commande\\16\,631};
+        \node[v, fill=red!10] (r) at (-1.4,-1.2) {Restaurant\\200};
+        \node[v, fill=green!12] (l) at (1.4,-1.2) {Livreur\\90};
+        \draw[arrow] (c) -- node[lab, right] {PLACED} (o);
+        \draw[arrow] (o) -- node[lab, left] {FROM\_RESTAURANT} (r);
+        \draw[arrow] (o) -- node[lab, right] {HANDLED\_BY} (l);
+      \end{tikzpicture}
+      \vspace{0.3em}
+
+      \scriptsize 28\,264 sommets, 49\,057 arêtes\\identifiants préfixés : \texttt{customer:}, \texttt{order:}\dots
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \includegraphics[width=\textwidth]{p6_motif_livreur.png}\\
+      \scriptsize Motif autour du livreur \texttt{L-TAN-02} : dix commandes, leurs clients et leurs restaurants.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 11
+\begin{frame}{Analyse de graphes : résultats}
+  \centering
+  \includegraphics[width=0.92\textwidth]{p6_lecture_par_ville.png}
+  \vspace{0.3em}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{4 composantes connexes}, une par ville
+        \item \texttt{R-056} : 614 commandes ; \texttt{L-MAR-10} : 268
+        \item Rabat 143 commandes par livreur, Marrakech 196
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      \begin{itemize}
+        \item GraphFrames (motifs, PySpark) et GraphX (PageRank, Scala)
+        \item \textbf{0 degré différent} entre les deux bibliothèques
+        \item 7 paires client-restaurant à vérifier, aucun livreur
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 12
+\begin{frame}{Bilan, limites et perspectives}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Ce que le pipeline garantit}
+      \small
+      \begin{itemize}
+        \item Indicateurs par ville et par fenêtre, en continu
+        \item Retards rejetés de façon contrôlée, état borné
+        \item Reprise après arrêt brutal, sans perte ni doublon
+        \item Mêmes résultats en RDD, DataFrame, SQL, GraphFrames et GraphX
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Limites}
+      \small
+      \begin{itemize}
+        \item Données simulées : centralité $\neq$ fraude
+        \item Petit cluster : temps indicatifs
+        \item Sinks console réservés à la démonstration
+      \end{itemize}
+      \vspace{0.3em}
+      \textbf{En production}
+      \begin{itemize}
+        \item Sinks durables pour annulations et sessions
+        \item Surveillance du retard des micro-batches
+        \item Compactage des petits fichiers
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.8em}
+
+  \centering
+  \chiffre{0}{doublon} \quad \chiffre{0}{ligne inventée} \quad \chiffre{0}{degré différent} \quad \chiffre{4}{composantes}
+\end{frame}
+
+% ---------------------------------------------------------------- 13
+\begin{frame}[plain]
+  \centering
+  \vspace*{2.5em}
+  {\LARGE\bfseries\color{emsidark} Merci de votre attention}\\[1.2em]
+  {\large Démonstration, puis questions}\\[2em]
+  \small Code, rapports et captures :\\[0.3em]
+  \texttt{github.com/aymennadir/fastfood-pipeline-spark}
+\end{frame}
+
+\end{document}
